@@ -60,20 +60,36 @@ Celular (controller)                         PC (screen)
 
 Na entrada: mão, 3 forehands e 3 backhands (moldes do lado), um swing forte e um fraco (limiares do aparelho). Detalhes em [`01-game-design.md`](01-game-design.md#calibração).
 
-## Cronograma (8 semanas)
+## Cronograma
 
-Datas de início e fim de cada semana: [a definir].
+Atualizado em 16/nov/2026. **Entrega final: sex 04/dez/2026.** Checkpoints com o professor: **sex 20/nov** e **sex 27/nov**.
 
-| Semana | Entrega | Critério de pronto | Responsáveis |
+### O que já foi feito
+
+Fonte: histórico do Git (`origin/main`). Mostra só quem fez o commit; trabalho fora do repositório (slides, testes, reuniões) não aparece aqui.
+
+| Entrega | Data | Quem (commit) | O que entrou |
 |---|---|---|---|
-| S1 | POC 01: sensores e latência (AirConsole e plano B) | Swing aparece na tela com força; latência medida; decisão AirConsole ou plano B | [a definir] |
-| S2 | Quadra, bola e física; personagem corre sozinho até a bola | Bola quica e passa a rede de forma crível | [a definir] |
-| S3 | Golpe completo (timing, força, direção, lado); calibração; Treino com alvos | Troca de bola contra a parede; alvos acertáveis | [a definir] |
-| S4 | Regras e placar; CPU básica; Paredão com recorde | Partida single completa; primeiro teste com colegas | [a definir] |
-| S5 | Multiplayer 1v1 com tela dividida | Duas pessoas jogam uma partida inteira | [a definir] |
-| S6 | Efeitos (topspin, slice, lob); Torneio | Efeito perceptível; chave do torneio jogável | [a definir] |
-| S7 | Arte, sons, instruções; testes com jogadores e celulares | Pessoa de fora joga sem explicação verbal | [a definir] |
-| S8 | Correções, documentação, demo | Demo roda do início ao fim; reserva para imprevistos | [a definir] |
+| Planejamento | 12/out | Antonio Robério | Contexto, game design, plano, pesquisa AirConsole, premissas P1–P14, ADRs 0001–0003, escopo do POC 01 |
+| S1 — POC 01 | 16/out | Mateus Ataide | Plano A (AirConsole): detector, modo demo, gráficos, CSV, roteiro de teste |
+| S2 — Jogo base | 22/out | Toni Cabral Amorim | Quadra 3D, física, personagem, movimento automático; validação do POC 01 (ADR 0003 aceito) |
+| S3 — Golpe | 06/nov | Gabriel Ayres | Golpe completo, calibração, moldes do lado (ADR 0004), Parede, Treino com alvos, modo de teste, 203 testes |
+
+### Até a entrega
+
+O plano original previa 8 semanas (S1–S8). Restam ~3 semanas para S4–S8. A proposta abaixo junta as semanas por marco e **corta escopo** (ver P14 em [`04-premissas.md`](04-premissas.md)). Os cortes são proposta, a confirmar com o time.
+
+| Marco | Entrega | Critério de pronto | Responsáveis |
+|---|---|---|---|
+| **Checkpoint 1 — sex 20/nov** (antiga S4) | Saque; regras e placar (formato curto); CPU básica que erra; Paredão com recorde; medir latência p50/p95 (P8) | Partida single completa contra a CPU, do saque ao fim | [a definir] |
+| **Checkpoint 2 — sex 27/nov** (antiga S5 + teste) | Multiplayer 1v1 com tela dividida; primeiro teste com colegas; medir lado (P2) em Android e com mais pessoas | Duas pessoas jogam uma partida inteira | [a definir] |
+| **Entrega — sex 04/dez** (antigas S7 e S8) | Sons, instruções na tela, ajuste da curva de força; testes com pessoas de fora; correções; documentação; demo | Pessoa de fora joga sem explicação verbal; demo roda do início ao fim | [a definir] |
+
+**Cortes propostos (antiga S6):**
+- **Torneio:** cortado.
+- **Efeitos (topspin, slice, lob):** só se sobrar tempo depois do Checkpoint 2. É a premissa de maior risco do sensor (P4, nunca testada).
+
+**Decisões que travam o Checkpoint 1** (ver [`01-game-design.md`](01-game-design.md)): como sacar com o celular, formato da partida, regras simplificadas ou completas. Todas `[a definir]`.
 
 > O slide 10 do acompanhamento descreve a S1 como "conexão celular ↔ PC (sala, QR code) e detector de swing em 2 a 3 celulares". Este plano trata a S1 como o POC 01; sala e QR code entram quando a camada de conexão for decidida.
 
