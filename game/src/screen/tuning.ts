@@ -83,4 +83,39 @@ export const TUNING = {
   laneFarZ: -11.5,
   /** Acertos para passar de lição. */
   hitsToAdvance: 3,
+
+  /** Partida vs CPU: games para vencer o set (sem vantagem: em 40-40, o próximo ponto decide o game). */
+  matchGames: 3,
+  /** Pausa antes de cada saque (ms), para o jogador se preparar; e entre o fim do ponto e o próximo saque. */
+  servePauseMs: 1400,
+  pointPauseMs: 1500,
+  /** Resultado da partida na tela antes de recomeçar (ms). */
+  matchOverMs: 4000,
+  /**
+   * Saque do jogador: a bola sobe de serveTossZ (à frente da linha de contato, ao lado do forehand) e cruza a linha
+   * de contato serveTossTime segundos depois, na altura wallContactY, indo para +z. Valores iniciais, não medidos.
+   */
+  serveTossZ: 8.5,
+  serveTossY: 1.3,
+  serveTossTime: 1.1,
+  /** Saque da CPU: sai do fundo, nesta altura, com esta velocidade em z (m/s); a bola chega jogável (playableShot). */
+  cpuServeZ: -11.5,
+  cpuServeY: 2.4,
+  cpuServeSpeed: 14,
+  /** A CPU rebate depois do quique, quando a bola passa de cpuHitZ abaixo de cpuReachY (ou, em qualquer altura, de cpuLastZ). */
+  cpuHitZ: -7.5,
+  cpuReachY: 2.8,
+  cpuLastZ: -11.5,
+  /** Volta da CPU: velocidade em z entre estes valores (m/s) e quique com abs(x) até cpuReturnMaxX. */
+  cpuMinSpeed: 12,
+  cpuMaxSpeed: 16,
+  cpuReturnMaxX: 3,
+  /**
+   * Chance de erro da CPU = cpuErrorBase + cpuErrorPower × força do golpe + cpuErrorSide × lateral (abs(x do alvo) / crossX),
+   * limitada a cpuErrorMax. Valores iniciais, não medidos.
+   */
+  cpuErrorBase: 0.12,
+  cpuErrorPower: 0.2,
+  cpuErrorSide: 0.2,
+  cpuErrorMax: 0.5,
 };
