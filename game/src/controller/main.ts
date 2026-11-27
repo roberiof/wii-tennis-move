@@ -80,6 +80,7 @@ function onSwing(d: DetectedSwing): void {
   const t = ac.getServerTime() - (performance.now() - d.t);
   link.sendSwing({
     type: "swing", power, side, peak: d.peak, calibrated: profile !== null, t, sideMargin: classified?.margin,
+    startMs: Math.round(d.startT - d.t), endMs: Math.round(d.endT - d.t),
   });
 }
 

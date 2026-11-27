@@ -55,6 +55,9 @@ export interface DetectedSwing {
   axis: Axis;
   /** Instante do pico, no relógio de `now` (performance.now() no celular). */
   t: number;
+  /** Início e fim do movimento, no mesmo relógio (só depuração: onde a régua estava em cada ponto). */
+  startT: number;
+  endT: number;
 }
 
 const AXES: Axis[] = ["alpha", "beta", "gamma"];
@@ -138,7 +141,10 @@ export function createSwingDetector(params: DetectorParams, onSwing: (s: Detecte
       }
       const isReturn = lastSide !== null && peakSign !== lastSide && swingStart - lastEnd < params.reverseLockout;
       if (isReturn) return; // não conta como swing nem renova as janelas
-      held = { power: Math.min(peak / params.maxPeak, 1), side: peakSign, dir, peak, axis: peakAxis, t: peakT };
+      held = {
+        power: Math.min(peak / params.maxPeak, 1), side: peakSign, dir, peak, axis: peakAxis, t: peakT,
+        startT: swingStart, endT: now,
+      };
       heldEnd = now;
     }
   };

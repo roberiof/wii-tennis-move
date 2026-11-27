@@ -170,6 +170,9 @@ export interface SwingInput {
   arrivedAt: number;
   /** Confiança do lado, vinda do celular calibrado (undefined = teclado ou sem calibração). */
   sideMargin?: number;
+  /** Início e fim do movimento relativos ao pico (ms), quando vem do celular. Só depuração. */
+  startMs?: number;
+  endMs?: number;
 }
 
 export type Resolution =

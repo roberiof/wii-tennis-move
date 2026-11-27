@@ -27,6 +27,9 @@ export interface SwingMessage {
    * mais parecido, de −2 a 2. Perto de 0 = leitura incerta; a tela não pune "lado errado" nesses casos.
    */
   sideMargin?: number;
+  /** Início e fim do movimento em ms relativos ao pico (início < 0 < fim). Só depuração. */
+  startMs?: number;
+  endMs?: number;
 }
 
 /**

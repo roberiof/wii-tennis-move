@@ -5,6 +5,14 @@ import type { Clock } from "./clock";
 import type { TestMessage } from "../shared/messages";
 import { tallyText, totalTally } from "../shared/test-text";
 import type { Point2, Resolution, ShotResult, SwingInput } from "./shot";
+import { liveZone, type LiveZone } from "./timing-bar";
+import { TUNING } from "./tuning";
+
+const ZONE: Record<LiveZone, string> = { wait: "cinza", early: "AZUL", "on-time": "VERDE", late: "LARANJA" };
+/** Faixa da régua para um offset (ms) em relação à linha de contato; além da janela tardia = passou. */
+export function zoneName(offsetMs: number, vz = 12): string {
+  return offsetMs > TUNING.windowLateMs ? "passou" : ZONE[liveZone(offsetMs, vz)];
+}
 
 const SIDE = (s: number) => (s > 0 ? "forehand" : "backhand");
 const ms = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} ms`;
@@ -15,6 +23,7 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
   let swing = "—";
   let latency = "—";
   let result = "—";
+  let motion = "—";
   let side = "—";
   let target: Point2 | null = null;
   let bounce = "—";
@@ -27,6 +36,7 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
       `swing: ${swing}`,
       `latência: ${latency}`,
       `resultado: ${result}`,
+      `<b>régua no movimento: ${motion}</b>`,
       `lado: ${side}`,
       `alvo: ${target ? `x ${m(target.x)} · z ${m(target.z)}` : "—"}`,
       `quique: ${bounce}`,
@@ -64,6 +74,13 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
       swing = `${SIDE(s.side)}${conf} · força ${Math.round(s.power * 100)}% · ${s.deviceId === null ? "teclado" : `celular ${s.deviceId}`}`;
       latency = s.deviceId !== null && clock.synced ? `${Math.round(s.arrivedAt - s.t)} ms` : "— (teclado ou sem relógio do servidor)";
       result = "aguardando a bola…";
+      render();
+    },
+    /** Onde a régua estava no início, no pico (o que conta) e no fim do movimento do celular. */
+    motion(offsetMs: number, s: SwingInput, vz?: number) {
+      if (s.startMs === undefined || s.endMs === undefined) { motion = "— (teclado)"; render(); return; }
+      const at = (d: number) => `${zoneName(offsetMs + d, vz)} (${ms(offsetMs + d)})`;
+      motion = `início ${at(s.startMs)} · pico ${at(0)} · fim ${at(s.endMs)}`;
       render();
     },
     miss(r: Extract<Resolution, { kind: "miss" }>) {

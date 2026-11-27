@@ -150,7 +150,8 @@ if (ac) {
   link = l;
   l.onSwing((from, msg) => {
     act(from);
-    registerPlayerSwing({ t: msg.t, power: msg.power, side: msg.side, deviceId: from, arrivedAt: clock.now(), sideMargin: msg.sideMargin });
+    registerPlayerSwing({ t: msg.t, power: msg.power, side: msg.side, deviceId: from, arrivedAt: clock.now(), sideMargin: msg.sideMargin,
+      startMs: msg.startMs, endMs: msg.endMs });
   });
   l.on({
     calib: (from, m) => {
@@ -316,6 +317,7 @@ function handleResolution(res: Resolution | null) {
     sfx.timingMiss();
     timingBar.show(res.offsetMs, res.reason);
     debug.miss(res);
+    debug.motion(res.offsetMs, res.swing);
     return;
   }
   const shot = buildShot(
@@ -323,6 +325,7 @@ function handleResolution(res: Resolution | null) {
     plannedSide ?? undefined,
   );
   timingBar.show(res.offsetMs, null, res.contact.vz);
+  debug.motion(res.offsetMs, res.swing, res.contact.vz);
   sfx.hit(shot.power);
   // Sai da raquete: num golpe atrasado a bola já passou da linha de contato (ver launchPoint).
   const from = launchPoint({ x: ball.x, y: ball.y, z: ball.z });
