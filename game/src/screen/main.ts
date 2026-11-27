@@ -16,8 +16,7 @@ import { createTargetsMode } from "./modes/targets";
 import { createCpuDemoMode } from "./modes/cpu-demo";
 import { createMatchMode } from "./modes/match";
 import type { ScoreView } from "./score";
-import { createTimingBar, liveZone } from "./timing-bar";
-import { createTimingZones, TIMING_COLOR } from "./timing-zones";
+import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
 import { sfx } from "./audio";
 import { createHelp } from "./help";
@@ -66,7 +65,6 @@ scene.add(court);
 const ball = new TennisBall();
 scene.add(ball.mesh);
 scene.add(ball.shadow);
-const timingZones = createTimingZones(scene);
 
 // Jogador 1 (Azul/Ciano clássico do MSN / Windows Live Messenger)
 const player = new Character({ color: 0x00c3ff });
@@ -414,7 +412,6 @@ function animate(currentTime: number) {
     sideLocked = false;
     sideCue.update(null, false, playerHand, player.group.position, camera);
     timingBar.idle();
-    timingZones.hide();
     player.setTargetPosition(0, READY_Z);
     player.update(dt);
     renderer.render(scene, camera);
@@ -462,19 +459,8 @@ function animate(currentTime: number) {
 
   sideCue.update(incoming() ? plannedSide : null, sideLocked, playerHand, player.group.position, camera);
   // Régua ao vivo: onde um golpe feito agora cairia (mesma conta do ShotResolver: bola até a linha de contato).
-  // Também no chão (faixas) e na própria bola (cor), para não precisar olhar para a régua.
-  if (active && incoming() && ball.vz > 0) {
-    const offsetMs = ((ball.z - TUNING.contactZ) / ball.vz) * 1000;
-    timingBar.live(offsetMs, ball.vz);
-    const zone = liveZone(offsetMs, ball.vz);
-    const inWindow = zone !== "wait" && offsetMs <= TUNING.windowLateMs ? zone : null;
-    timingZones.update(ball.vz, inWindow);
-    ball.setColor(inWindow ? TIMING_COLOR[inWindow] : null);
-  } else {
-    timingBar.idle();
-    timingZones.hide();
-    ball.setColor(null);
-  }
+  if (active && incoming() && ball.vz > 0) timingBar.live(((ball.z - TUNING.contactZ) / ball.vz) * 1000, ball.vz);
+  else timingBar.idle();
   renderer.render(scene, camera);
 }
 

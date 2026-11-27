@@ -281,6 +281,7 @@ export function createTargetsMode(ctx: ModeContext): Mode {
     update(dt) {
       hitFlash = Math.max(0, hitFlash - dt);
       target.borderMat.color.setHex(hitFlash > 0 ? TARGET_HIT_COLOR : TARGET_COLOR);
+      ball.setColor(approachColor(ball));
       if (timer) return;
       if (ball.lastHitter === "machine" && (ball.z > 15 || Math.abs(ball.x) > 8 || stopped(ball))) {
         resolve("A bola passou", false, null);
