@@ -34,6 +34,7 @@ Telas de calibração, menu (Parede, Treino com alvos, Rally CPU, Testar golpes,
 | `ESC` | Menu |
 | `N` | Próxima lição (treino) |
 | `D` | Overlay de depuração (offset, latência, força, lado esperado × recebido) |
+| `M` | Liga/desliga o som (efeitos sintetizados em `src/screen/audio.ts`) |
 
 ### Base da S2 (mantida)
 Quadra 3D, física própria da bola (gravidade, quique, rede), personagens Frutiger Aero e movimento automático até a bola (P11).

@@ -15,6 +15,7 @@ import { createTargetsMode } from "./modes/targets";
 import { createCpuDemoMode } from "./modes/cpu-demo";
 import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
+import { sfx } from "./audio";
 
 // --- Inicialização da Cena e Renderizador Three.js ---
 const container = document.getElementById("canvas-container")!;
@@ -265,6 +266,7 @@ function handleResolution(res: Resolution | null) {
   if (!res || !active) return;
   if (res.kind === "miss") {
     showFeedback(res.reason === "early" ? "CEDO DEMAIS" : "TARDE DEMAIS", "#ff7a45");
+    sfx.timingMiss();
     timingBar.show(res.offsetMs, res.reason);
     debug.miss(res);
     return;
@@ -273,6 +275,7 @@ function handleResolution(res: Resolution | null) {
     res.offsetMs, res.contact, res.swing.side, res.swing.power, player.group.position.x, playerHand, res.swing.sideMargin,
   );
   timingBar.show(res.offsetMs, null);
+  sfx.hit(shot.power);
   // Sai de onde a bola está agora (num golpe atrasado, já passou da linha de contato) e mira o alvo.
   const from = { x: ball.x, y: ball.y, z: ball.z };
   ball.launch(from, aimShot(from, shot.target, shotPower(shot.power, shot.sideOk).hSpeed, TUNING.netClearance), "player");
@@ -307,6 +310,8 @@ window.addEventListener("keydown", (e) => {
     dispatch({ type: "key", mode: KEY_MODE[e.code] });
   } else if (e.code === "KeyN") {
     active?.next?.();
+  } else if (e.code === "KeyM") {
+    showFeedback(sfx.toggleMute() ? "SOM DESLIGADO" : "SOM LIGADO");
   }
 });
 
@@ -336,6 +341,8 @@ function animate(currentTime: number) {
   const physicsResult = ball.update(dt);
   const cur = { x: ball.x, y: ball.y, z: ball.z, t: clock.now() };
   if (physicsResult.netHit) active.onNet();
+  if (physicsResult.netHit) sfx.net();
+  if (physicsResult.bounce) sfx.bounce(ball.vy); // vy já é a de subida, depois do quique
   if (physicsResult.bounce) {
     active.onBounce({ ...physicsResult.bounce, half: physicsResult.bounce.z > 0 ? "player" : "far", count: ball.bounceCount });
     if (ball.lastHitter === "player" && ball.bounceCount === 1) debug.bounce(physicsResult.bounce);
