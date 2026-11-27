@@ -4,7 +4,8 @@
 export type Side = 1 | -1;
 export type Hand = "right" | "left";
 export type Timing = "early" | "on-time" | "late";
-export type GameMode = "wall" | "targets" | "cpu-demo";
+/** "cpu-demo" saiu do menu (substituído por "match"), mas o modo continua no código. */
+export type GameMode = "wall" | "targets" | "match" | "cpu-demo";
 export type CalibStep = "hand" | "forehand" | "backhand" | "strong" | "weak" | "done";
 export type Phase = "calib" | "menu" | "playing";
 

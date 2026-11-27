@@ -311,6 +311,77 @@
         margin-top: 6px;
         color: #1a6b98;
       }
+      /* Placar da Partida vs CPU */
+      .score-panel {
+        position: absolute;
+        top: 112px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: min(360px, calc(100vw - 64px));
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        padding: 10px 26px 12px;
+        text-align: center;
+        color: #064065;
+        box-shadow: 0 12px 32px rgba(0, 140, 220, 0.2);
+        display: none;
+      }
+      .score-panel.visible {
+        display: block;
+      }
+      .score-main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .score-name {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #1a6b98;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      /* Bolinha de tênis ao lado de quem saca */
+      .score-name::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f4ff8a, #c8e800 60%, #8fb000);
+        box-shadow: 0 0 8px rgba(200, 232, 0, 0.8);
+        visibility: hidden;
+      }
+      .score-name.serving::before {
+        visibility: visible;
+      }
+      .score-games {
+        font-size: 40px;
+        font-weight: 900;
+        line-height: 1;
+        min-width: 28px;
+      }
+      .score-x {
+        font-size: 16px;
+        font-weight: 800;
+        color: #7aa6c2;
+      }
+      .score-points {
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        margin-top: 2px;
+        color: #0077cc;
+      }
+      .score-panel.over .score-points {
+        font-size: 28px;
+        color: #00a85a;
+      }
       .debug-panel {
         position: absolute;
         left: 32px;
@@ -359,11 +430,22 @@
         <div class="lesson-score" id="lesson-score"></div>
       </div>
 
+      <div class="score-panel" id="score-panel">
+        <div class="score-main">
+          <span class="score-name" id="score-name-player">VOCÊ</span>
+          <span class="score-games" id="score-games-player">0</span>
+          <span class="score-x">x</span>
+          <span class="score-games" id="score-games-cpu">0</span>
+          <span class="score-name" id="score-name-cpu">CPU</span>
+        </div>
+        <div class="score-points" id="score-points">0-0</div>
+      </div>
+
       <div class="calib-panel" id="menu-panel">
         <div class="calib-count">Wii Tennis Move · S3</div>
         <div class="calib-title">Escolha o modo</div>
-        <div class="calib-hint">No celular: Parede · Treino com alvos · Rally CPU (demo)</div>
-        <div class="calib-hint">No PC: <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> rally CPU</div>
+        <div class="calib-hint">No celular: Parede · Treino com alvos · Partida vs CPU</div>
+        <div class="calib-hint">No PC: <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> partida</div>
         <div class="calib-registered" id="menu-status"></div>
       </div>
 
@@ -386,7 +468,7 @@
           <div class="tb-legend"><span>CEDO</span><span class="tb-label"></span><span>TARDE</span></div>
         </div>
         <div class="controls-hint" id="hint-text">
-          🎾 Celular conectado é a raquete · No PC: <span class="key-pill">ESPAÇO</span> forehand · <span class="key-pill">Z</span> backhand · <span class="key-pill">OPTION/ALT</span> médio · <span class="key-pill">SHIFT</span> fraco · <span class="key-pill">D</span> depuração · <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> rally CPU · <span class="key-pill">ESC</span> menu · <span class="key-pill">N</span> próxima lição · <span class="key-pill">M</span> som
+          🎾 Celular conectado é a raquete · No PC: <span class="key-pill">ESPAÇO</span> forehand · <span class="key-pill">Z</span> backhand · <span class="key-pill">OPTION/ALT</span> médio · <span class="key-pill">SHIFT</span> fraco · <span class="key-pill">D</span> depuração · <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> partida · <span class="key-pill">ESC</span> menu · <span class="key-pill">N</span> próxima lição · <span class="key-pill">M</span> som
         </div>
       </div>
     </div>

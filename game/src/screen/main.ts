@@ -13,6 +13,8 @@ import type { LessonView, Mode, ModeContext, ModeFactory } from "./modes/mode";
 import { createWallMode } from "./modes/wall";
 import { createTargetsMode } from "./modes/targets";
 import { createCpuDemoMode } from "./modes/cpu-demo";
+import { createMatchMode } from "./modes/match";
+import type { ScoreView } from "./score";
 import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
 import { sfx } from "./audio";
@@ -201,8 +203,23 @@ function renderLesson(v: LessonView | null) {
   last.classList.toggle("ok", !!v.last?.ok);
 }
 
+// Placar da Partida vs CPU
+const scoreEl = document.getElementById("score-panel")!;
+function renderScore(v: ScoreView | null) {
+  scoreEl.classList.toggle("visible", v !== null);
+  if (!v) return;
+  for (const who of ["player", "cpu"] as const) {
+    document.getElementById(`score-games-${who}`)!.textContent = String(v.games[who]);
+    document.getElementById(`score-name-${who}`)!.classList.toggle("serving", v.server === who && !v.result);
+  }
+  document.getElementById("score-points")!.textContent = v.result ?? v.points;
+  scoreEl.classList.toggle("over", v.result !== null);
+}
+
 // --- Estado do jogo (screen/game.ts) e modos ---
-const MODES: Record<GameMode, ModeFactory> = { wall: createWallMode, targets: createTargetsMode, "cpu-demo": createCpuDemoMode };
+const MODES: Record<GameMode, ModeFactory> = {
+  wall: createWallMode, targets: createTargetsMode, match: createMatchMode, "cpu-demo": createCpuDemoMode,
+};
 
 const modeContext: ModeContext = {
   scene, ball, player,
@@ -211,6 +228,7 @@ const modeContext: ModeContext = {
   newBall: () => resolver.newBall(),
   hand: () => playerHand,
   showLesson: renderLesson,
+  showScore: renderScore,
 };
 
 let state: GameState = INITIAL;
@@ -237,6 +255,7 @@ function applyState() {
   active = null;
   resolver.newBall(); // descarta swing pendente do modo anterior
   setRally(0);
+  renderScore(null);
   calibPanel.classList.toggle("visible", state.phase === "calib");
   menuPanel.classList.toggle("visible", state.phase === "menu");
   ball.mesh.visible = ball.shadow.visible = state.phase === "playing";
@@ -295,7 +314,7 @@ function handleResolution(res: Resolution | null) {
 const keyboardPower = (e?: KeyboardEvent) => (e?.shiftKey ? 0.15 : e?.altKey ? 0.5 : 0.85);
 const keyboardSwing = (side: Side, e?: KeyboardEvent): SwingInput =>
   ({ t: clock.now(), power: keyboardPower(e), side, deviceId: null, arrivedAt: clock.now() });
-const KEY_MODE: Record<string, GameMode | "menu"> = { Digit1: "wall", Digit2: "targets", Digit3: "cpu-demo", Escape: "menu" };
+const KEY_MODE: Record<string, GameMode | "menu"> = { Digit1: "wall", Digit2: "targets", Digit3: "match", Escape: "menu" };
 
 window.addEventListener("keydown", (e) => {
   if (e.code === "Space") {

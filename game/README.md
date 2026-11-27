@@ -14,7 +14,8 @@ O celular conduz: **calibração → menu → modo**. O PC espelha a fase (paine
 |---|---|
 | **Parede** (modo livre) | Parede atrás da quadra adversária; a bola volta jogável (passa a rede e chega na altura da raquete). O rally acaba com dois quiques do seu lado, bola na rede, por cima/fora da parede ou parada |
 | **Treino com alvos** | Máquina de bolas e 5 lições: No tempo, Bola curta, Bola funda, Cruzada, Paralela. 3 acertos passam de lição; no fim, resumo de acertos/tentativas. A bola muda de cor conforme o timing (azul = adiantado, verde = no tempo, laranja = atrasado) |
-| **Rally CPU (demo)** | A CPU da S2, que não erra. Vira a CPU básica na S4 |
+| **Partida vs CPU** | Set curto (primeiro a 3 games), 0/15/30/40 sem vantagem, saque alternado por game (o jogador saca primeiro). Saque do jogador: toss perto dele e golpe normal; duas tentativas (falta / dupla falta). A CPU corre até a bola e erra (rede, longa, lateral) com chance que cresce com a força e a lateral do seu golpe. Placar no topo. Valores em `tuning.ts`, não medidos |
+| Rally CPU (demo) | A CPU da S2, que não erra. Fora do menu; o código (`cpu-demo.ts`) continua |
 
 ### Golpe
 - **Timing:** o celular manda o instante do pico do swing no relógio do servidor (`getServerTime()`); a tela compara com o instante em que a bola cruza a linha de contato. Janela de −350 a +250 ms.
@@ -24,13 +25,13 @@ O celular conduz: **calibração → menu → modo**. O PC espelha a fase (paine
 - **Régua de timing:** depois de cada golpe, mostra onde ele caiu (cedo · no tempo · tarde).
 
 ### Celular
-Telas de calibração, menu (Parede, Treino com alvos, Rally CPU, Testar golpes, Recalibrar), jogo e **teste de golpes** (séries declaradas de forehand/backhand com placar de acerto do lado, para medir a classificação). O perfil fica salvo no celular.
+Telas de calibração, menu (Parede, Treino com alvos, Partida vs CPU, Testar golpes, Recalibrar), jogo e **teste de golpes** (séries declaradas de forehand/backhand com placar de acerto do lado, para medir a classificação). O perfil fica salvo no celular.
 
 ### Controles no PC (depuração)
 | Tecla | Ação |
 |---|---|
 | `ESPAÇO` / `Z` | Forehand / backhand forte; com `OPTION/ALT` = médio; com `SHIFT` = fraco. Clique = forehand forte |
-| `1` `2` `3` | Parede · Treino com alvos · Rally CPU |
+| `1` `2` `3` | Parede · Treino com alvos · Partida vs CPU |
 | `ESC` | Menu |
 | `N` | Próxima lição (treino) |
 | `D` | Overlay de depuração (offset, latência, força, lado esperado × recebido) |
@@ -54,7 +55,8 @@ Quadra 3D, física própria da bola (gravidade, quique, rede), personagens Fruti
 | `src/screen/shot.ts` | Resolução do golpe: timing, direção, força, lado |
 | `src/screen/tuning.ts` | **Todos os valores ajustáveis** do golpe e dos modos |
 | `src/screen/physics.ts` | Física da bola, mira (`aimShot`), parede |
-| `src/screen/modes/` | `wall.ts`, `targets.ts`, `cpu-demo.ts` e a interface `mode.ts` |
+| `src/screen/modes/` | `wall.ts`, `targets.ts`, `match.ts`, `cpu-demo.ts` e a interface `mode.ts` |
+| `src/screen/score.ts` | Placar da partida (funções puras) |
 | `src/screen/clock.ts`, `debug.ts`, `timing-bar.ts` | Relógio do servidor, overlay de depuração, régua de timing |
 | `src/screen/court.ts`, `character.ts` | Quadra e personagem |
 | `test/` | Testes (vitest) |
