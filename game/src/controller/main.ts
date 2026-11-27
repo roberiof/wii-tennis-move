@@ -203,6 +203,26 @@ document.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((b) =>
   }),
 );
 
+// --- Como jogar (modal na tela do PC) ---
+// Estado guardado aqui; a tela confirma cada mudança (H, ESC, abertura automática) com a mensagem `help`.
+let helpOpen = false;
+
+function renderHelp(): void {
+  document.querySelectorAll<HTMLButtonElement>("[data-help]").forEach((b) => {
+    b.textContent = helpOpen ? "Fechar instruções" : "Como jogar";
+    b.classList.toggle("on", helpOpen);
+  });
+}
+
+document.querySelectorAll<HTMLButtonElement>("[data-help]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (!ready) return;
+    helpOpen = !helpOpen;
+    link.send({ type: "help", open: helpOpen });
+    renderHelp();
+  }),
+);
+
 // --- Modo de teste ---
 function openTest(): void {
   test = { ...startSwingTest(), tally: test.tally }; // sem série escolhida; placar mantido até "Zerar"
@@ -271,6 +291,10 @@ link.on({
     const before = calibKey(calib);
     calib = confirmGo(calib, m.goId, performance.now());
     if (calibKey(calib) !== before) renderCalib();
+  },
+  help: (_from, m) => {
+    helpOpen = m.open;
+    renderHelp();
   },
   hit: (_from, m) => {
     ac.vibrate(70);

@@ -106,6 +106,16 @@
         cursor: pointer;
         font-family: inherit;
       }
+      /* Como jogar: instruções na tela do PC; destacado enquanto o modal está aberto */
+      .btn.help {
+        background: rgba(255, 255, 255, 0.12);
+        border-style: dashed;
+      }
+      .btn[data-help].on {
+        background: #ffffff;
+        color: #0277bd;
+        border-style: solid;
+      }
       .btn.small {
         padding: 10px 20px;
         font-size: 13px;
@@ -212,6 +222,7 @@
         <button class="btn" data-mode="wall">Parede</button>
         <button class="btn" data-mode="targets">Treino com alvos</button>
         <button class="btn" data-mode="match">Partida vs CPU</button>
+        <button class="btn help" data-help>Como jogar</button>
       </div>
       <div class="row">
         <button class="btn small" data-action="test">Testar golpes</button>
@@ -250,6 +261,7 @@
       <div class="timing" id="timing-label"></div>
       <div class="row">
         <button class="btn small" data-action="menu">Menu</button>
+        <button class="btn small" data-help>Como jogar</button>
         <button class="btn small ghost" data-action="recalib">Recalibrar</button>
       </div>
     </section>

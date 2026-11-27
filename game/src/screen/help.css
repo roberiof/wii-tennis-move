@@ -1,0 +1,410 @@
+/* Barra de baixo contextual e modal "Como jogar" da tela do PC (visual Frutiger Aero: vidro claro, azul ciano). */
+
+/* Tecla (barra de baixo e modal) */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  padding: 0.2em 0.5em 0.22em;
+  border-radius: 0.42em;
+  background: linear-gradient(180deg, #ffffff, #e6f4fd);
+  border: 1px solid #b9dcf3;
+  border-bottom-width: 3px;
+  color: #0366a6;
+  font: inherit;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ===== Barra de baixo: curta e contextual; some na calibração ===== */
+.hint-bar {
+  display: none;
+  align-items: center;
+  gap: 18px;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 8px 12px 8px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0c4d72;
+  box-shadow: 0 6px 20px rgba(0, 100, 180, 0.14);
+}
+.hint-bar.visible {
+  display: flex;
+}
+.hb-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 900;
+  color: #064065;
+  padding-right: 18px;
+  border-right: 1px solid rgba(6, 64, 101, 0.16);
+}
+.hb-title svg {
+  width: 12px;
+  height: 18px;
+  color: #0077cc;
+}
+/* Bolinha de tênis antes do nome do modo em jogo */
+.hb-mode::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4ff8a, #c8e800 60%, #8fb000);
+}
+.hb-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ===== Modal "Como jogar" =====
+   Medidas em --u (1% da largura numa tela 16:9): o painel escala como um slide e cabe inteiro em 1280×720. */
+.help-modal {
+  --u: min(1vw, 1.78vh);
+  --ink: #064065;
+  --text: #0c4d72;
+  --muted: #3f7193;
+  --aqua: #0077cc;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(214, 240, 255, 0.3), rgba(6, 64, 101, 0.45));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: var(--text);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: calc(var(--u) * 1.26);
+  line-height: 1.3;
+  user-select: none;
+}
+.help-modal.visible {
+  display: flex;
+}
+.help-panel {
+  width: min(96vw, 170vh);
+  max-height: 95vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 2.2) calc(var(--u) * 1.3);
+  border-radius: calc(var(--u) * 2.6);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 252, 255, 0.9) 34%, rgba(226, 244, 255, 0.9) 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 30px 80px rgba(0, 60, 110, 0.35), inset 0 1px 0 #ffffff;
+  animation: help-in 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.15);
+}
+@keyframes help-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-panel {
+    animation: none;
+  }
+}
+.help-modal h2,
+.help-modal h3 {
+  color: var(--ink);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.help-modal p {
+  max-width: 40em;
+}
+
+/* Cabeçalho */
+.help-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+}
+.help-head h2 {
+  font-size: calc(var(--u) * 3.1);
+  letter-spacing: -0.02em;
+}
+.help-lead {
+  font-size: calc(var(--u) * 1.45);
+  font-weight: 700;
+  margin-top: calc(var(--u) * 0.3);
+}
+.help-close {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  flex: none;
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.7) calc(var(--u) * 0.55) calc(var(--u) * 1.4);
+  border-radius: 999px;
+  border: 1px solid #b9dcf3;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 60, 110, 0.12);
+}
+.help-close:hover {
+  background: #ffffff;
+}
+.help-close:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 2px;
+}
+
+/* Linha 1: segurar, forehand, backhand (ilustração + texto, sem caixas) */
+.help-strokes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 2);
+}
+.help-stroke {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+}
+.help-stroke svg {
+  flex: none;
+  width: calc(var(--u) * 7.4);
+  height: calc(var(--u) * 6.2);
+}
+.help-modal h3 {
+  font-size: calc(var(--u) * 1.6);
+  margin-bottom: calc(var(--u) * 0.25);
+}
+.help-note {
+  font-size: calc(var(--u) * 1.08);
+  color: var(--muted);
+  margin-top: calc(var(--u) * 0.2);
+}
+
+/* Linha 2: a quadra (o destaque) + golpe pedido e força */
+.help-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: calc(var(--u) * 1.2);
+}
+.help-court {
+  display: flex;
+  gap: calc(var(--u) * 1.5);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.5) calc(var(--u) * 1.1) calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 1.8);
+  background: linear-gradient(160deg, #10709f, #0b4c74);
+  color: #e6f6ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 50, 100, 0.25);
+}
+.help-court > svg {
+  flex: none;
+  width: calc(var(--u) * 14.2);
+  height: calc(var(--u) * 18.1);
+}
+.help-court-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.6);
+  min-width: 0;
+}
+.help-modal .help-court-text h3 {
+  color: #ffffff;
+}
+.help-timings {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.4);
+}
+.help-timings li {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 1.1) 1fr;
+  column-gap: calc(var(--u) * 0.8);
+  align-items: start;
+}
+.help-timings li::before {
+  content: "";
+  width: calc(var(--u) * 1.1);
+  height: calc(var(--u) * 1.1);
+  margin-top: 0.15em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+.help-timings b {
+  color: #ffffff;
+}
+.help-timings small {
+  display: block;
+  font-size: calc(var(--u) * 1.08);
+  color: #bfe3f7;
+}
+/* Régua de timing em miniatura: mesmas cores e proporções da régua do jogo (timing-bar.ts) */
+.help-ruler {
+  margin-top: auto;
+}
+.help-ruler-track {
+  position: relative;
+  display: flex;
+  height: calc(var(--u) * 1.1);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.help-ruler-track span:nth-child(1) {
+  flex: 230;
+  background: #2f8cff;
+}
+.help-ruler-track span:nth-child(2) {
+  flex: 200;
+  background: #00d66b;
+}
+.help-ruler-track span:nth-child(3) {
+  flex: 170;
+  background: #ff7a1a;
+}
+.help-ruler-marks {
+  position: relative;
+  height: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 1);
+  font-weight: 700;
+  color: #bfe3f7;
+}
+.help-ruler-marks span {
+  position: absolute;
+  top: calc(var(--u) * 0.25);
+  white-space: nowrap;
+}
+.help-ruler-caption {
+  font-size: calc(var(--u) * 1.12);
+  color: #d4eefc;
+}
+.help-ruler-caption b {
+  color: #ffffff;
+}
+.help-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+}
+.help-side section {
+  flex: 1;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1.4);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #ffffff;
+}
+.help-cue {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+}
+.help-cue svg {
+  flex: none;
+  width: calc(var(--u) * 7.5);
+  height: calc(var(--u) * 6);
+}
+.help-force {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+}
+.help-force svg {
+  flex: none;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 6.6);
+}
+.help-tag {
+  font-weight: 900;
+  color: var(--ink);
+}
+
+/* Linha 3: modos */
+.help-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 1.2);
+}
+.help-mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1.4);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid #c4e2f5;
+}
+.help-mode.start {
+  background: #ffffff;
+  border: 2px solid #00b4ee;
+}
+.help-mode svg {
+  flex: none;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
+}
+.help-modal .help-mode h3 {
+  font-size: calc(var(--u) * 1.55);
+}
+.help-mode p {
+  font-size: calc(var(--u) * 1.15);
+}
+.help-badge {
+  position: absolute;
+  top: calc(var(--u) * -0.95);
+  right: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.22) calc(var(--u) * 0.8);
+  border-radius: 999px;
+  background: #0077cc;
+  color: #ffffff;
+  font-size: calc(var(--u) * 1);
+  font-weight: 900;
+}
+
+/* Rodapé: atalhos de teste no PC */
+.help-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 0.5) calc(var(--u) * 0.7);
+  padding-top: calc(var(--u) * 0.8);
+  border-top: 1px solid rgba(6, 64, 101, 0.12);
+  font-size: calc(var(--u) * 0.95);
+}
+.help-modal .help-keys h3 {
+  font-size: calc(var(--u) * 1);
+  color: var(--muted);
+  font-weight: 800;
+  margin: 0;
+}
+.help-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.35);
+}
+.help-keys .kbd {
+  padding: 0.18em 0.42em 0.2em;
+}
+
+/* Tela quase quadrada ou em pé: uma coluna, com rolagem (4:3 e 5:4 usam o layout normal) */
+@media (max-aspect-ratio: 11/10) {
+  .help-modal {
+    --u: max(1.25vw, 9px);
+  }
+  .help-strokes,
+  .help-main,
+  .help-modes {
+    grid-template-columns: 1fr;
+  }
+}
