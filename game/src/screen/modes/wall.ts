@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { BALL_RADIUS, wallCrossing, wallReturn, WALL_CONTACT_Z, type TennisBall } from "../physics";
 import { TUNING } from "../tuning";
+import { sfx } from "../audio";
 import type { Mode, ModeContext } from "./mode";
 
 /** Pausa entre o fim de um rally e a próxima bola (ms). */
@@ -172,10 +173,12 @@ export function createWallMode(ctx: ModeContext, records: RecordStore = defaultR
         ball.launch(hit.point, wallReturn(hit.point, ball, wallSpeedScale(rally)), "wall");
         ctx.newBall();
         flash = 1;
+        sfx.hit(0.3); // batida na parede
         // Anuncia na volta da parede: no golpe, o feedback do próprio golpe (main.ts) cobriria o texto.
         if (!celebrated && toBeat > 0 && rally > toBeat) {
           celebrated = true;
           ctx.feedback("NOVO RECORDE!", "#ffb020");
+          sfx.cheer();
           hud?.set(best, true);
         }
         return;
