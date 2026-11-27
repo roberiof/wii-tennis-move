@@ -160,6 +160,7 @@ if (ac) {
       if (m.hand) playerHand = m.hand;
       renderCalib(m);
       dispatch({ type: "calib", done: m.step === "done" });
+      if (m.step === "done" && m.hand !== null) help.ready(); // celular já calibrado: abre a ajuda uma vez
       // Largada: o "Agora!" já está na tela; só agora o celular passa a aceitar o swing.
       // Confirmação repetida é inofensiva (o celular ignora), então não precisa de controle de duplicata.
       if (m.still) l.send(from, { type: "calib-go", goId: m.goId });

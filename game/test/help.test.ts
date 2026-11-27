@@ -49,6 +49,21 @@ describe("modal Como jogar", () => {
   });
 });
 
+describe("modal Como jogar com celular já calibrado", () => {
+  it("abre sozinho uma vez quando o celular com perfil chega ao menu", () => {
+    let s: HelpState = reduceHelp(HELP_INITIAL, { type: "phase", phase: "menu" });
+    s = reduceHelp(s, { type: "ready" });
+    expect(s.open).toBe(true);
+    s = reduceHelp(s, { type: "set", open: false });
+    expect(reduceHelp(s, { type: "ready" }).open).toBe(false);
+  });
+
+  it("não abre fora do menu", () => {
+    const s = reduceHelp(reduceHelp(HELP_INITIAL, { type: "phase", phase: "playing" }), { type: "ready" });
+    expect(s.open).toBe(false);
+  });
+});
+
 describe("barra de baixo", () => {
   it("na calibração não há barra", () => {
     expect(hintFor({ phase: "calib" })).toBeNull();

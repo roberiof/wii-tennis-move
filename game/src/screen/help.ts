@@ -20,7 +20,9 @@ export type HelpEvent =
   /** Botão do celular, botão Fechar, ESC ou clique fora do painel. */
   | { type: "set"; open: boolean }
   /** Fase atual do jogo (chamado a cada applyState). */
-  | { type: "phase"; phase: Phase };
+  | { type: "phase"; phase: Phase }
+  /** Celular já calibrado chegou (pula a calibração): conta como "acabou de calibrar". */
+  | { type: "ready" };
 
 function setOpen(s: HelpState, open: boolean): HelpState {
   if (s.open === open) return s;
@@ -33,6 +35,8 @@ export function reduceHelp(s: HelpState, e: HelpEvent): HelpState {
       return setOpen(s, !s.open);
     case "set":
       return setOpen(s, e.open);
+    case "ready":
+      return s.phase === "menu" && !s.seen ? setOpen(s, true) : s;
     case "phase": {
       if (e.phase === s.phase) return s;
       const prev = s.phase;
@@ -51,6 +55,8 @@ export interface Help {
   toggle(): void;
   set(open: boolean): void;
   phase(p: Phase): void;
+  /** Celular com perfil salvo chegou ao menu sem passar pela calibração. */
+  ready(): void;
 }
 
 /**
@@ -82,5 +88,6 @@ export function createHelp(root: HTMLElement, onChange: (open: boolean) => void)
     toggle: () => apply({ type: "toggle" }),
     set: (open) => apply({ type: "set", open }),
     phase: (p) => apply({ type: "phase", phase: p }),
+    ready: () => apply({ type: "ready" }),
   };
 }
