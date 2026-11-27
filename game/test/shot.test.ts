@@ -88,6 +88,36 @@ describe("lado errado (híbrido)", () => {
   });
 });
 
+describe("ShotResolver com backswing", () => {
+  const cz = TUNING.contactZ;
+  const before = { x: 1, y: 1, z: cz - 0.1, t: 1000 };
+  const after = { x: 1, y: 1, z: cz + 0.1, t: 1016 }; // cruza em t = 1008
+  const later = (t: number) => ({ x: 1, y: 1, z: cz + 2, t });
+  const back = (t: number): SwingInput => ({ t, power: 0.3, side: -1, deviceId: 1, arrivedAt: t + 80 });
+
+  it("backswing antes da bola e golpe do lado pedido depois dela: vale o golpe (atrasado)", () => {
+    const r = new ShotResolver();
+    r.swing(back(850), true, 1); // preparação: lado oposto ao forehand pedido
+    expect(r.frame(before, after, true, 1)).toBeNull(); // não julga o backswing na hora
+    expect(r.swing(swingAt(1150), true, 1)).toMatchObject({ kind: "hit", offsetMs: 142 });
+  });
+
+  it("só veio o lado oposto: julga depois da espera", () => {
+    const r = new ShotResolver();
+    r.swing(back(950), true, 1);
+    expect(r.frame(before, after, true, 1)).toBeNull();
+    const deadline = 1008 + TUNING.windowLateMs + TUNING.backswingGraceMs;
+    expect(r.frame(after, later(deadline - 1), true, 1)).toBeNull();
+    expect(r.frame(after, later(deadline), true, 1)).toMatchObject({ kind: "hit", offsetMs: -58 });
+  });
+
+  it("golpe do lado pedido resolve na hora", () => {
+    const r = new ShotResolver();
+    r.swing(swingAt(1000), true, 1);
+    expect(r.frame(before, after, true, 1)).toMatchObject({ kind: "hit" });
+  });
+});
+
 describe("ShotResolver", () => {
   const cz = TUNING.contactZ;
   // Bola cruza a linha de contato entre t = 1000 e t = 1016, exatamente na metade (t = 1008).

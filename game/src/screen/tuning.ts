@@ -14,6 +14,11 @@ export const TUNING = {
   windowEarlyMs: 350,
   windowLateMs: 250,
   /**
+   * Golpe do lado oposto ao pedido pode ser o backswing; a tela espera por um do lado certo até
+   * windowLateMs + isto depois da bola cruzar a linha de contato (cobre a latência do celular, ~110 ms no D).
+   */
+  backswingGraceMs: 300,
+  /**
    * Faixas em ms: usadas só sem a velocidade da bola (fallback). Com ela, o timing é pela posição (abaixo).
    * offset < −earlyMs = adiantado; > lateMs = atrasado; no meio = no tempo.
    */

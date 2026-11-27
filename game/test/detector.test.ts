@@ -114,35 +114,30 @@ describe("bloqueio da volta do braço", () => {
 
 describe("backswing", () => {
   const BACK = [0, 200, 450, 600, 450, 200, 100]; // preparação: mais fraca que o golpe
-  it("swing oposto e mais forte logo depois do backswing vira o golpe (t no pico dele)", () => {
+  it("golpe oposto e mais forte logo depois do backswing também é enviado", () => {
     const out: DetectedSwing[] = [];
     const detect = createSwingDetector(DEFAULT_PARAMS, (s) => out.push(s));
     feed(detect, BACK, "alpha", 0); // termina em t = 96
-    feed(detect, SWING.map((v) => -v), "alpha", 112); // golpe começa 16 ms depois, dentro da pausa
-    still(detect);
-    expect(out).toHaveLength(1);
-    expect(out[0].side).toBe(-1);
-    expect(out[0].peak).toBe(1200);
-    expect(out[0].t).toBe(112 + 4 * 16);
+    feed(detect, SWING.map((v) => -v), "alpha", 112); // começa 16 ms depois, dentro da pausa
+    expect(out.map((s) => s.peak)).toEqual([600, 1200]);
+    expect(out[1].side).toBe(-1);
+    expect(out[1].t).toBe(112 + 4 * 16);
   });
 
-  it("volta do braço mais fraca logo depois do golpe é descartada e o golpe sai", () => {
+  it("com pausa entre preparação e golpe (até 600 ms), o golpe também sai", () => {
     const out: DetectedSwing[] = [];
     const detect = createSwingDetector(DEFAULT_PARAMS, (s) => out.push(s));
-    feed(detect, SWING, "alpha", 0); // termina em t = 112
+    feed(detect, BACK, "alpha", 0);
+    feed(detect, SWING.map((v) => -v), "alpha", 400);
+    expect(out.map((s) => s.peak)).toEqual([600, 1200]);
+  });
+
+  it("volta do braço mais fraca logo depois do golpe é descartada", () => {
+    const out: DetectedSwing[] = [];
+    const detect = createSwingDetector(DEFAULT_PARAMS, (s) => out.push(s));
+    feed(detect, SWING, "alpha", 0);
     feed(detect, BACK.map((v) => -v), "alpha", 128);
-    still(detect);
     expect(out.map((s) => s.peak)).toEqual([1200]);
-  });
-
-  it("sem nada depois, o golpe sai após a espera", () => {
-    const out: DetectedSwing[] = [];
-    const detect = createSwingDetector(DEFAULT_PARAMS, (s) => out.push(s));
-    feed(detect, SWING, "alpha", 0); // termina em t = 112
-    still(detect, 112 + DEFAULT_PARAMS.hold - 16);
-    expect(out).toHaveLength(0);
-    still(detect, 112 + DEFAULT_PARAMS.hold + 16);
-    expect(out).toHaveLength(1);
   });
 });
 

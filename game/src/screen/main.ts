@@ -307,7 +307,7 @@ function registerPlayerSwing(swing: SwingInput) {
   if (!active) return; // fora do jogo (calibração ou menu), golpes são ignorados
   player.triggerSwing((swing.side * handSign(playerHand)) as Side); // lado do mundo, para a animação
   debug.swing(swing);
-  handleResolution(resolver.swing(swing, incoming()));
+  handleResolution(resolver.swing(swing, incoming(), plannedSide));
 }
 
 function handleResolution(res: Resolution | null) {
@@ -431,7 +431,7 @@ function animate(currentTime: number) {
   }
 
   // 2. Swing pendente é avaliado quando a bola cruza a linha de contato
-  handleResolution(resolver.frame(prev, cur, incoming()));
+  handleResolution(resolver.frame(prev, cur, incoming(), plannedSide));
 
   // 3. Jogador corre sozinho para onde a bola vai cruzar a linha de contato, deixando-a do lado do golpe
   if (incoming() && ball.vz > 0) {

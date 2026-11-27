@@ -193,6 +193,8 @@ interface Sample extends Point3 {
 export class ShotResolver {
   private contact: { t: number; point: ContactPoint } | null = null;
   private pending: SwingInput | null = null;
+  /** Swing do lado oposto ao pedido: pode ser o backswing. Espera até `deadline` por um do lado certo. */
+  private suspect: { s: SwingInput; deadline: number } | null = null;
   private done = false;
 
   constructor(private readonly contactZ = TUNING.contactZ) {}
@@ -201,12 +203,22 @@ export class ShotResolver {
   newBall(): void {
     this.contact = null;
     this.pending = null;
+    this.suspect = null;
     this.done = false;
   }
 
-  /** A cada frame, com a posição antes e depois do passo de física. `incoming` = bola vem para o jogador. */
-  frame(prev: Sample, cur: Sample, incoming: boolean): Resolution | null {
-    if (!incoming || this.done || this.contact) return null;
+  /**
+   * A cada frame, com a posição antes e depois do passo de física. `incoming` = bola vem para o jogador.
+   * `expected` = golpe pedido (etiqueta acima do jogador); null = qualquer um.
+   */
+  frame(prev: Sample, cur: Sample, incoming: boolean, expected: Side | null = null): Resolution | null {
+    if (!incoming || this.done) return null;
+    if (this.contact) {
+      if (!this.suspect || cur.t < this.suspect.deadline) return null;
+      const s = this.suspect.s; // nenhum golpe do lado certo veio: vale o que chegou
+      this.suspect = null;
+      return this.evaluate(s);
+    }
     if (!(prev.z < this.contactZ && cur.z >= this.contactZ)) return null;
     const f = (this.contactZ - prev.z) / (cur.z - prev.z);
     const lerp = (a: number, b: number) => a + f * (b - a);
@@ -215,17 +227,32 @@ export class ShotResolver {
     this.contact = { t: lerp(prev.t, cur.t), point: { x: lerp(prev.x, cur.x), y: lerp(prev.y, cur.y), z: this.contactZ, vz } };
     const p = this.pending;
     this.pending = null;
-    return p ? this.evaluate(p) : null;
+    return p ? this.consider(p, expected) : null;
   }
 
   /** Swing recebido. Retorna null se ficou pendente ou se não há bola vindo. */
-  swing(s: SwingInput, incoming: boolean): Resolution | null {
+  swing(s: SwingInput, incoming: boolean, expected: Side | null = null): Resolution | null {
     if (!incoming || this.done) return null;
     if (!this.contact) {
-      this.pending = s;
+      this.pending = s; // antes da bola chegar, vale o último (o golpe vem depois da preparação)
       return null;
     }
-    return this.evaluate(s);
+    return this.consider(s, expected);
+  }
+
+  /**
+   * Golpe do lado pedido resolve na hora. Do lado oposto, pode ser o backswing de um golpe que ainda vai chegar
+   * (o golpe de verdade vem logo depois, no sentido oposto): espera um pouco antes de julgá-lo.
+   */
+  private consider(s: SwingInput, expected: Side | null): Resolution | null {
+    if (expected === null || s.side === expected) {
+      this.suspect = null;
+      return this.evaluate(s);
+    }
+    if (!this.suspect || s.power >= this.suspect.s.power) {
+      this.suspect = { s, deadline: this.contact!.t + TUNING.windowLateMs + TUNING.backswingGraceMs };
+    }
+    return null;
   }
 
   private evaluate(s: SwingInput): Resolution {
