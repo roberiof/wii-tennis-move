@@ -4,7 +4,8 @@ import { Character } from "./character";
 import { aimShot, TennisBall } from "./physics";
 import type { CalibMessage, GameMode, Hand, Side, Timing } from "../shared/messages";
 import { airconsoleScreenLink, type ScreenLink } from "../net/link";
-import { buildShot, handSign, preferredSide, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
+import { buildShot, chooseSide, handSign, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
+import { createSideCue } from "./side-cue";
 import { TUNING } from "./tuning";
 import { createClock } from "./clock";
 import { createDebugPanel } from "./debug";
@@ -269,6 +270,13 @@ applyState();
 renderMenuStatus();
 
 // --- Golpe do jogador ---
+/**
+ * Golpe pedido para a bola que vem: escolhido com histerese enquanto ela chega e travado quando passa a rede.
+ * É o que a etiqueta acima do jogador mostra e o que conta como "lado certo" (null = nenhuma bola vindo).
+ */
+let plannedSide: Side | null = null;
+let sideLocked = false;
+const sideCue = createSideCue(document.body);
 const TIMING_LABEL: Record<Timing, string> = { early: "ADIANTADO", "on-time": "NO TEMPO", late: "ATRASADO" };
 
 /** Bola vindo para o jogador (só ela pode ser rebatida). */
@@ -292,6 +300,7 @@ function handleResolution(res: Resolution | null) {
   }
   const shot = buildShot(
     res.offsetMs, res.contact, res.swing.side, res.swing.power, player.group.position.x, playerHand, res.swing.sideMargin,
+    plannedSide ?? undefined,
   );
   timingBar.show(res.offsetMs, null);
   sfx.hit(shot.power);
@@ -303,7 +312,7 @@ function handleResolution(res: Resolution | null) {
   const stroke = shot.side > 0 ? "FOREHAND" : "BACKHAND";
   const pct = Math.round(shot.power * 100);
   if (shot.sideOk) showFeedback(`🎾 ${TIMING_LABEL[shot.timing]} · ${stroke} ${pct}%`, "#00f0ff");
-  else showFeedback(`${TIMING_LABEL[shot.timing]} · LADO ERRADO`, "#ffb020");
+  else showFeedback(`LADO ERRADO · ERA ${shot.expected > 0 ? "FOREHAND" : "BACKHAND"}`, "#ffb020");
 
   if (res.swing.deviceId !== null) link?.send(res.swing.deviceId, { type: "hit", timing: shot.timing, sideOk: shot.sideOk });
   debug.hit(shot);
@@ -349,6 +358,9 @@ function animate(currentTime: number) {
 
   // Fora do jogo (calibração ou menu): bola parada; o jogador só volta ao centro e respira.
   if (!active) {
+    plannedSide = null;
+    sideLocked = false;
+    sideCue.update(null, false, playerHand, player.group.position, camera);
     player.setTargetPosition(0, 9.5);
     player.update(dt);
     renderer.render(scene, camera);
@@ -374,10 +386,15 @@ function animate(currentTime: number) {
   if (incoming() && ball.vz > 0) {
     const timeToArrive = Math.max(0.05, (TUNING.contactZ - ball.z) / Math.max(1, ball.vz));
     const predictedX = Math.max(-4.8, Math.min(4.8, ball.x + ball.vx * timeToArrive));
-    const side = preferredSide(predictedX, playerHand);
-    player.setTargetPosition(standX(predictedX, side, playerHand), TUNING.contactZ);
+    if (!sideLocked) {
+      plannedSide = chooseSide(predictedX, playerHand, plannedSide);
+      sideLocked = ball.z > 0; // passou a rede: o golpe pedido não muda mais
+    }
+    player.setTargetPosition(standX(predictedX, plannedSide ?? 1, playerHand), TUNING.contactZ);
   } else {
     // Bola indo embora: volta suavemente para o centro da quadra
+    plannedSide = null;
+    sideLocked = false;
     player.setTargetPosition(0, 9.5);
   }
 
@@ -389,6 +406,7 @@ function animate(currentTime: number) {
   player.update(dt);
   camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.group.position.x * 0.45, 0.05);
 
+  sideCue.update(incoming() ? plannedSide : null, sideLocked, playerHand, player.group.position, camera);
   renderer.render(scene, camera);
 }
 

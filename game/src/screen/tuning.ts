@@ -37,6 +37,8 @@ export const TUNING = {
 
   /** Movimento automático: bola além disto (m) para o lado do backhand → posiciona de backhand. */
   backhandX: 1.0,
+  /** Folga (m) além do limiar backhandX para trocar o golpe pedido já escolhido (histerese). */
+  sideHysteresis: 0.6,
   /** Distância lateral (m) entre o corpo e o ponto de contato (a raquete fica a 0,7 m do corpo). */
   reach: 0.7,
 

@@ -17,7 +17,9 @@ export interface ShotResult {
   timing: Timing;
   /** Lado recebido do celular. */
   side: Side;
-  /** Lado aceito: recebido == esperado pela posição da bola, ou leitura incerta (benefício da dúvida). */
+  /** Lado que o jogo pedia (o mostrado na etiqueta acima do jogador). */
+  expected: Side;
+  /** Lado aceito: recebido == esperado, ou leitura incerta (benefício da dúvida). */
   sideOk: boolean;
   /** Lado recebido era o errado, mas a leitura foi incerta e o golpe não foi punido. */
   sideDoubt: boolean;
@@ -66,6 +68,17 @@ export function preferredSide(ballX: number, hand: Hand): Side {
   return ballX * handSign(hand) < -TUNING.backhandX ? -1 : 1;
 }
 
+/**
+ * Golpe pedido para a bola que vem, com histerese: uma vez escolhido, só troca se a previsão passar do limiar
+ * (`backhandX`) com folga de `sideHysteresis`. Evita que o lado pedido pisque com pequenas mudanças na previsão.
+ */
+export function chooseSide(ballX: number, hand: Hand, current: Side | null): Side {
+  const fresh = preferredSide(ballX, hand);
+  if (current === null || fresh === current) return fresh;
+  const distToThreshold = Math.abs(ballX * handSign(hand) + TUNING.backhandX);
+  return distToThreshold > TUNING.sideHysteresis ? fresh : current;
+}
+
 /** x em que o jogador fica para a bola passar a `reach` do corpo, do lado do golpe `side`. */
 export function standX(ballX: number, side: Side, hand: Hand): number {
   return ballX - handSign(hand) * side * TUNING.reach;
@@ -95,18 +108,23 @@ export function sideInDoubt(sideMargin: number | undefined): boolean {
   return sideMargin !== undefined && Math.abs(sideMargin) < TUNING.sideDoubtMargin;
 }
 
-/** Monta o ShotResult de um acerto. */
+/**
+ * Monta o ShotResult de um acerto. `planned` = lado pedido ao jogador (etiqueta na tela); sem ele, o esperado
+ * sai da posição da bola em relação ao jogador no contato.
+ */
 export function buildShot(
   offsetMs: number, contact: Point3, side: Side, power: number, playerX: number, hand: Hand, sideMargin?: number,
+  planned?: Side,
 ): ShotResult {
   const timing = classifyTiming(offsetMs);
-  const matches = side === expectedSide(contact.x, playerX, hand);
+  const expected = planned ?? expectedSide(contact.x, playerX, hand);
+  const matches = side === expected;
   const sideDoubt = !matches && sideInDoubt(sideMargin);
   const sideOk = matches || sideDoubt;
   // Na dúvida, a bola sai como golpe do lado certo (cruzada/paralela pelo lado esperado).
   const effectiveSide = sideDoubt ? ((-side) as Side) : side;
   const target = pickTarget(timing, shotPower(power, sideOk).power, contact.x, effectiveSide, hand);
-  return { offsetMs, timing, side, sideOk, sideDoubt, sideMargin, power, contact, target };
+  return { offsetMs, timing, side, expected, sideOk, sideDoubt, sideMargin, power, contact, target };
 }
 
 export interface SwingInput {

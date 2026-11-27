@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildShot, classifyTiming, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
+  buildShot, chooseSide, classifyTiming, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
   type SwingInput,
 } from "../src/screen/shot";
 import { TUNING } from "../src/screen/tuning";
@@ -161,5 +161,36 @@ describe("benefício da dúvida no lado", () => {
 
   it("lado certo nunca é marcado como dúvida", () => {
     expect(buildShot(0, contact, 1, 0.8, 1, "right", 0.05)).toMatchObject({ sideOk: true, sideDoubt: false });
+  });
+});
+
+describe("lado pedido (chooseSide) e lado planejado no golpe", () => {
+  it("escolhe como preferredSide quando não há lado ainda", () => {
+    expect(chooseSide(0, "right", null)).toBe(1);
+    expect(chooseSide(-2, "right", null)).toBe(-1);
+  });
+
+  it("não pisca perto do limiar: só troca com folga", () => {
+    const edge = -TUNING.backhandX;
+    expect(chooseSide(edge - 0.1, "right", 1)).toBe(1); // passou do limiar, mas dentro da folga
+    expect(chooseSide(edge - TUNING.sideHysteresis - 0.1, "right", 1)).toBe(-1);
+    expect(chooseSide(edge + 0.1, "right", -1)).toBe(-1);
+    expect(chooseSide(edge + TUNING.sideHysteresis + 0.1, "right", -1)).toBe(1);
+  });
+
+  it("canhoto: espelhado", () => {
+    expect(chooseSide(2, "left", null)).toBe(-1);
+    expect(chooseSide(TUNING.backhandX + 0.1, "left", 1)).toBe(1);
+  });
+
+  it("buildShot usa o lado planejado, não a posição do jogador no contato", () => {
+    const contact = { x: 1, y: 1, z: TUNING.contactZ };
+    // Jogador ainda não chegou (à direita da bola): pela posição seria backhand; o pedido era forehand.
+    const s = buildShot(0, contact, 1, 0.8, 2, "right", undefined, 1);
+    expect(s.expected).toBe(1);
+    expect(s.sideOk).toBe(true);
+    const wrong = buildShot(0, contact, -1, 0.8, 2, "right", undefined, 1);
+    expect(wrong.sideOk).toBe(false);
+    expect(wrong.expected).toBe(1);
   });
 });

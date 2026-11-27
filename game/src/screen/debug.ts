@@ -72,7 +72,7 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
     },
     hit(shot: ShotResult) {
       result = `acerto · ${shot.timing} (${ms(shot.offsetMs)}) · contato x ${m(shot.contact.x)}`;
-      const expected = shot.sideOk && !shot.sideDoubt ? shot.side : -shot.side;
+      const expected = shot.expected;
       const verdict = shot.sideDoubt ? "✓ (na dúvida, aceito)" : shot.sideOk ? "✓" : "✗ (lado errado)";
       side = `${SIDE(shot.side)} · esperado ${SIDE(expected)} ${verdict}`;
       target = shot.target;
