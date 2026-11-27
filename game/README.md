@@ -36,6 +36,9 @@ Telas de calibração, menu (Parede, Treino com alvos, Partida vs CPU, Testar go
 | `N` | Próxima lição (treino) |
 | `D` | Overlay de depuração (offset, latência, força, lado esperado × recebido) |
 | `M` | Liga/desliga o som (efeitos sintetizados em `src/screen/audio.ts`) |
+| `H` | Abre/fecha o modal **Como jogar** (também pelo botão "Como jogar" no celular; abre sozinho uma vez, ao chegar ao menu depois da calibração). Com o modal aberto, `ESC` só fecha o modal |
+
+A barra de baixo é contextual: no menu, "Escolha o modo no celular" e `H`; jogando, o nome do modo e `ESC` · `H` · `M`; na calibração, nenhuma. Os atalhos de teste ficam no rodapé do modal (`src/screen/help.ts`, `hint-bar.ts`, `help.css`).
 
 ### Base da S2 (mantida)
 Quadra 3D, física própria da bola (gravidade, quique, rede), personagens Frutiger Aero e movimento automático até a bola (P11).

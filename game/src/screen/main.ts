@@ -19,6 +19,8 @@ import type { ScoreView } from "./score";
 import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
 import { sfx } from "./audio";
+import { createHelp } from "./help";
+import { createHintBar } from "./hint-bar";
 
 // --- Inicialização da Cena e Renderizador Three.js ---
 const container = document.getElementById("canvas-container")!;
@@ -119,6 +121,13 @@ function act(id: number) {
   renderMenuStatus();
 }
 
+// Modal "Como jogar" (tecla H, botão do celular) e barra de baixo contextual.
+// A cada abertura ou fechamento, o celular que controla acerta o texto do botão.
+const help = createHelp(document.getElementById("help-modal")!, (open) => {
+  if (link && seat.owner !== null) link.send(seat.owner, { type: "help", open });
+});
+const setHint = createHintBar(document.getElementById("hint-bar")!);
+
 if (ac) {
   ac.onReady = (code) => {
     const codeEl = document.getElementById("room-code");
@@ -162,6 +171,11 @@ if (ac) {
       act(from);
       renderMenuStatus();
       dispatch({ type: "mode", mode: m.mode });
+    },
+    help: (from, m) => {
+      act(from);
+      help.set(m.open);
+      l.send(from, { type: "help", open: help.isOpen() }); // confirma mesmo sem mudança (celular recarregado)
     },
   });
 }
@@ -262,6 +276,8 @@ function applyState() {
   calibPanel.classList.toggle("visible", state.phase === "calib");
   menuPanel.classList.toggle("visible", state.phase === "menu");
   ball.mesh.visible = ball.shadow.visible = state.phase === "playing";
+  setHint(state);
+  help.phase(state.phase);
   if (state.phase === "playing") {
     active = MODES[state.mode](modeContext);
     active.start();
@@ -321,7 +337,8 @@ function handleResolution(res: Resolution | null) {
 }
 
 // Teclado (Espaço = Forehand, Z = Backhand; sozinho = forte, com Option/Alt = médio, com Shift = fraco),
-// 1/2/3 = modo, Esc = menu, N = próxima lição, D = depuração; clique = forehand forte
+// 1/2/3 = modo, Esc = menu (fecha o Como jogar antes, se aberto), N = próxima lição, D = depuração, H = Como jogar;
+// clique = forehand forte
 const keyboardPower = (e?: KeyboardEvent) => (e?.shiftKey ? 0.15 : e?.altKey ? 0.5 : 0.85);
 const keyboardSwing = (side: Side, e?: KeyboardEvent): SwingInput =>
   ({ t: clock.now(), power: keyboardPower(e), side, deviceId: null, arrivedAt: clock.now() });
@@ -336,6 +353,10 @@ window.addEventListener("keydown", (e) => {
     registerPlayerSwing(keyboardSwing(-1, e));
   } else if (e.code === "KeyD") {
     debug.toggle();
+  } else if (e.code === "KeyH") {
+    help.toggle();
+  } else if (e.code === "Escape" && help.isOpen()) {
+    help.set(false);
   } else if (e.code in KEY_MODE) {
     dispatch({ type: "key", mode: KEY_MODE[e.code] });
   } else if (e.code === "KeyN") {

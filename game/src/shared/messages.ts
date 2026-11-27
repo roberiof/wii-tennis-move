@@ -83,7 +83,13 @@ export interface TestMessage {
   tally: { forehand: TestTally; backhand: TestTally };
 }
 
-export type ControllerMessage = SwingMessage | CalibMessage | ModeMessage | TestMessage;
+/** Botão "Como jogar" / "Fechar instruções" do celular: abre ou fecha o modal na tela do PC. */
+export interface HelpMessage {
+  type: "help";
+  open: boolean;
+}
+
+export type ControllerMessage = SwingMessage | CalibMessage | ModeMessage | TestMessage | HelpMessage;
 
 // --- Tela → controle ---
 
@@ -113,4 +119,10 @@ export interface CalibGoMessage {
   goId: number;
 }
 
-export type ScreenMessage = StateMessage | HitMessage | CalibGoMessage | PlayerAssignMessage;
+/** O modal "Como jogar" abriu ou fechou na tela (tecla H, ESC, sozinho): o celular acerta o texto do botão. */
+export interface HelpStateMessage {
+  type: "help";
+  open: boolean;
+}
+
+export type ScreenMessage = StateMessage | HitMessage | CalibGoMessage | PlayerAssignMessage | HelpStateMessage;
