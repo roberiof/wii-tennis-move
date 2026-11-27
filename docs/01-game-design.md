@@ -100,9 +100,20 @@ Estado na S3:
   5. Paralela: faixa lateral, atrasado, qualquer força.
 
   A bola muda de cor conforme o timing que o golpe teria (azul = adiantado, verde = no tempo, laranja = atrasado), e uma régua mostra onde caiu cada golpe.
-- **Rally CPU (demo)**: a CPU da S2, que não erra; vira a CPU básica na S4.
+- **Rally CPU (demo)**: a CPU da S2, que não erra. Saiu do menu em 27/nov (substituída pela Partida vs CPU); o código continua.
 
-- Formato da partida: curto, [a definir].
+Estado em 27/nov/2026 (valores iniciais em `game/src/screen/tuning.ts` e nos modos; nenhum medido em playtest):
+
+- **Paredão** (evolução da Parede): recorde do melhor rally salvo na tela do PC; a volta da parede acelera 4% por golpe, até 1,5×.
+- **Partida vs CPU** (tecla `3` ou botão no celular):
+  - **Formato:** um set curto, primeiro a 3 games. Contagem 0/15/30/40, sem vantagem (40-40: o próximo ponto decide). Saque alterna a cada game; o jogador saca primeiro.
+  - **Saque do jogador:** a bola é lançada perto do jogador e ele faz um golpe normal (mesmo timing, força e lado). Duas tentativas (falta, dupla falta). Sem caixa de saque: vale quicar dentro da quadra de simples adversária.
+  - **Saque da CPU:** automático, bola jogável.
+  - **CPU básica:** sempre alcança a bola, mas erra com chance de 12% + um termo pela força e pela lateral do golpe do jogador (teto 50%); erro = rede, longa ou lateral.
+  - **Ponto:** rede ou primeiro quique fora → perde quem bateu; dois quiques de um lado → perde quem é daquele lado; bola passou do jogador → ponto da CPU.
+- **Sons** sintetizados (golpe, quique, rede, erro de timing, ponto, recorde/vitória). Tecla `M` liga/desliga. O navegador só libera o áudio depois de um clique ou tecla na tela do PC.
+
+- Formato da partida: ver Partida vs CPU acima (decisão de implementação, 27/nov).
 - Conexão por QR code ou código de sala.
 
 ## Tela
@@ -112,7 +123,7 @@ Estado na S3:
 
 ## Em aberto
 
-- Formato e duração da partida.
-- Regras de pontuação simplificadas ou completas: [a definir].
+- Formato e duração da partida: decisão de implementação em 27/nov (set até 3 games, sem vantagem). Validar no playtest.
+- Regras de pontuação: simplificadas (sem caixa de saque, sem vantagem). Validar no playtest.
 - Curva da força: no playtest da S3 (1 jogador), a força média foi difícil de alcançar (o golpe normal saía "Forte"). Ajuste da curva ou da calibração: [a definir].
-- Saque: como é feito com o celular: [a definir].
+- Saque: golpe normal numa bola lançada perto do jogador (27/nov). Se o lançamento parecer artificial no playtest, rever. Timing do lançamento (`serveToss*` em `tuning.ts`) não medido.

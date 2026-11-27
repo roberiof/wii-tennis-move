@@ -89,7 +89,21 @@ O plano original previa 8 semanas (S1–S8). Restam ~3 semanas para S4–S8. A p
 - **Torneio:** cortado.
 - **Efeitos (topspin, slice, lob):** só se sobrar tempo depois do Checkpoint 2. É a premissa de maior risco do sensor (P4, nunca testada).
 
-**Decisões que travam o Checkpoint 1** (ver [`01-game-design.md`](01-game-design.md)): como sacar com o celular, formato da partida, regras simplificadas ou completas. Todas `[a definir]`.
+**Decisões do Checkpoint 1** (saque, formato, regras): tomadas na implementação de 27/nov. Ver [`01-game-design.md`](01-game-design.md).
+
+### Situação em 27/nov/2026
+
+Na branch `checkpoint-27nov` (testes automatizados: 259 passando; playtest com celular: [a definir]):
+
+| Item | Situação |
+|---|---|
+| Saque, regras, placar, CPU que erra (Partida vs CPU) | Implementado |
+| Paredão com recorde e aceleração | Implementado |
+| Sons | Implementado (antecipado da entrega final) |
+| Celular real ignorado no simulador (controle virtual ocupava o jogador) | Corrigido: quem age assume |
+| Medir latência p50/p95 (P8) | Pendente: precisa de celular (overlay `D`) |
+| Multiplayer 1v1 com tela dividida | Não iniciado; candidato a corte |
+| Medir lado (P2) em Android | Pendente |
 
 > O slide 10 do acompanhamento descreve a S1 como "conexão celular ↔ PC (sala, QR code) e detector de swing em 2 a 3 celulares". Este plano trata a S1 como o POC 01; sala e QR code entram quando a camada de conexão for decidida.
 
