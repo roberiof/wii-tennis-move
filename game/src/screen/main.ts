@@ -20,7 +20,8 @@ import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
 import { sfx } from "./audio";
 import { createHelp } from "./help";
-import { createHintBar } from "./hint-bar";
+import { createHintBar, MODE_NAME } from "./hint-bar";
+import { createRestartConfirm } from "./restart";
 
 // --- Inicialização da Cena e Renderizador Three.js ---
 const container = document.getElementById("canvas-container")!;
@@ -345,8 +346,30 @@ const keyboardSwing = (side: Side, e?: KeyboardEvent): SwingInput =>
   ({ t: clock.now(), power: keyboardPower(e), side, deviceId: null, arrivedAt: clock.now() });
 const KEY_MODE: Record<string, GameMode | "menu"> = { Digit1: "wall", Digit2: "targets", Digit3: "match", Escape: "menu" };
 
+// Reiniciar (tecla R): pergunta antes; confirmar escolhe de novo o modo em jogo, o que o recomeça.
+const restart = createRestartConfirm(() => {
+  const mode = modeOf(state);
+  if (mode) dispatch({ type: "key", mode });
+});
+
+// Modos clicáveis no menu do PC (o celular e as teclas 1, 2, 3 continuam valendo).
+document.querySelectorAll<HTMLButtonElement>("[data-pc-mode]").forEach((b) => {
+  b.addEventListener("pointerdown", (e) => e.stopPropagation()); // o clique não vira golpe
+  b.addEventListener("click", () => dispatch({ type: "key", mode: b.dataset.pcMode as GameMode }));
+});
+
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Space") {
+  if (restart.isOpen()) {
+    // Com a pergunta aberta, só ela responde.
+    if (e.code === "Enter" || e.code === "KeyR") restart.confirm();
+    else if (e.code === "Escape") restart.close();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === "KeyR") {
+    const mode = modeOf(state);
+    if (mode) restart.open(MODE_NAME[mode]);
+  } else if (e.code === "Space") {
     e.preventDefault();
     registerPlayerSwing(keyboardSwing(1, e));
   } else if (e.code === "KeyZ") {

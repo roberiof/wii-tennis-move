@@ -186,14 +186,32 @@
         gap: 10px;
         margin-top: 18px;
       }
-      .menu-modes span {
-        padding: 8px 16px;
+      /* Modos clicáveis no PC (além do celular e das teclas 1, 2, 3) */
+      .menu-modes button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px 8px 10px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.85);
         border: 1px solid #c8e4f8;
+        font: inherit;
         font-size: 17px;
         font-weight: 800;
         color: #0b4566;
+        cursor: pointer;
+        pointer-events: auto;
+        transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+      }
+      .menu-modes button .kbd {
+        font-size: 14px;
+      }
+      .menu-modes button:hover,
+      .menu-modes button:focus-visible {
+        background: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 120, 200, 0.22);
+        outline: none;
       }
       /* Painel de calibração: o jogador lê aqui, sem tirar o celular da posição de raquete */
       .calib-panel {
@@ -441,7 +459,11 @@
 
       <div class="calib-panel" id="menu-panel">
         <div class="calib-title">Escolha o modo</div>
-        <div class="menu-modes"><span>Parede</span><span>Treino com alvos</span><span>Partida vs CPU</span></div>
+        <div class="menu-modes">
+          <button type="button" data-pc-mode="wall"><kbd class="kbd">1</kbd> Parede</button>
+          <button type="button" data-pc-mode="targets"><kbd class="kbd">2</kbd> Treino com alvos</button>
+          <button type="button" data-pc-mode="match"><kbd class="kbd">3</kbd> Partida vs CPU</button>
+        </div>
         <div class="calib-registered" id="menu-status"></div>
       </div>
 
@@ -666,6 +688,7 @@
           <span><kbd class="kbd">N</kbd> próxima lição</span>
           <span><kbd class="kbd">D</kbd> depuração</span>
           <span><kbd class="kbd">M</kbd> som</span>
+          <span><kbd class="kbd">R</kbd> reiniciar</span>
           <span><kbd class="kbd">H</kbd> como jogar</span>
         </footer>
       </div>

@@ -31,10 +31,11 @@ Telas de calibração, menu (Parede, Treino com alvos, Partida vs CPU, Testar go
 | Tecla | Ação |
 |---|---|
 | `ESPAÇO` / `Z` | Forehand / backhand forte; com `OPTION/ALT` = médio; com `SHIFT` = fraco. Clique = forehand forte |
-| `1` `2` `3` | Parede · Treino com alvos · Partida vs CPU |
+| `1` `2` `3` | Parede · Treino com alvos · Partida vs CPU (ou clicar no modo, no menu do PC) |
 | `ESC` | Menu |
 | `N` | Próxima lição (treino) |
 | `D` | Overlay de depuração (offset, latência, força, lado esperado × recebido) |
+| `R` | Reinicia o modo em jogo, com confirmação (`Enter`/`R` confirma, `Esc` cancela) |
 | `M` | Liga/desliga o som (efeitos sintetizados em `src/screen/audio.ts`) |
 | `H` | Abre/fecha o modal **Como jogar** (também pelo botão "Como jogar" no celular; abre sozinho uma vez, ao chegar ao menu depois da calibração). Com o modal aberto, `ESC` só fecha o modal |
 

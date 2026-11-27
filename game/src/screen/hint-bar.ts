@@ -29,12 +29,12 @@ export function hintFor(s: GameState): Hint | null {
     case "calib":
       return null;
     case "menu":
-      return { title: "Escolha o modo no celular", phone: true, keys: [{ key: "H", label: "Como jogar" }] };
+      return { title: "Escolha o modo no celular ou aqui", phone: true, keys: [{ key: "H", label: "Como jogar" }] };
     case "playing":
       return {
         title: MODE_NAME[s.mode],
         phone: false,
-        keys: [{ key: "ESC", label: "Menu" }, { key: "H", label: "Ajuda" }, { key: "M", label: "Som" }],
+        keys: [{ key: "ESC", label: "Menu" }, { key: "R", label: "Reiniciar" }, { key: "H", label: "Ajuda" }, { key: "M", label: "Som" }],
       };
   }
 }

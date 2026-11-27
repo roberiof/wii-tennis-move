@@ -71,14 +71,14 @@ describe("barra de baixo", () => {
 
   it("no menu: escolher no celular e H para Como jogar", () => {
     const h = hintFor({ phase: "menu" })!;
-    expect(h.title).toBe("Escolha o modo no celular");
+    expect(h.title).toBe("Escolha o modo no celular ou aqui");
     expect(h.keys).toEqual([{ key: "H", label: "Como jogar" }]);
   });
 
-  it("jogando: nome do modo e ESC, H, M", () => {
+  it("jogando: nome do modo e ESC, R, H, M", () => {
     const h = hintFor({ phase: "playing", mode: "targets" })!;
     expect(h.title).toBe("Treino com alvos");
-    expect(h.keys.map((k) => k.key)).toEqual(["ESC", "H", "M"]);
+    expect(h.keys.map((k) => k.key)).toEqual(["ESC", "R", "H", "M"]);
     expect(hintFor({ phase: "playing", mode: "match" })!.title).toBe("Partida vs CPU");
   });
 });
