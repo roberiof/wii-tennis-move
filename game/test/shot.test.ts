@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildShot, chooseSide, classifyTiming, launchPoint, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
+  buildShot, chooseSide, classifyTiming, timingBoundsMs, launchPoint, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
   type SwingInput,
 } from "../src/screen/shot";
 import { TUNING } from "../src/screen/tuning";
@@ -206,5 +206,40 @@ describe("launchPoint (golpe atrasado sai da raquete)", () => {
     expect(p.z).toBe(TUNING.contactZ + TUNING.standBehind);
     expect(p.y).toBe(0.6);
     expect(p.x).toBe(1);
+  });
+});
+
+describe("timing pela posição da bola (com vz)", () => {
+  it("bola que passou da raquete é atrasada, em qualquer velocidade", () => {
+    for (const vz of [12, 16, 24]) {
+      const justPast = ((TUNING.lateDist + 0.05) / vz) * 1000;
+      const justBefore = ((TUNING.lateDist - 0.05) / vz) * 1000;
+      expect(classifyTiming(justPast, vz)).toBe("late");
+      expect(classifyTiming(justBefore, vz)).toBe("on-time");
+    }
+  });
+
+  it("bola ainda longe da raquete é adiantada", () => {
+    expect(classifyTiming(-((TUNING.earlyDist + 0.1) / 13) * 1000, 13)).toBe("early");
+    expect(classifyTiming(-((TUNING.earlyDist - 0.1) / 13) * 1000, 13)).toBe("on-time");
+  });
+
+  it("bola mais rápida estreita a faixa em ms", () => {
+    expect(timingBoundsMs(24).late).toBeLessThan(timingBoundsMs(12).late);
+    expect(timingBoundsMs(undefined)).toEqual({ early: TUNING.earlyMs, late: TUNING.lateMs });
+  });
+
+  it("o ShotResolver guarda a velocidade da bola no contato", () => {
+    const r = new ShotResolver();
+    r.newBall();
+    const z0 = TUNING.contactZ - 0.2;
+    r.swing({ t: 1000 + ((TUNING.lateDist + 0.3) / 12) * 1000, power: 0.5, side: 1, deviceId: null, arrivedAt: 0 }, true);
+    // bola a 12 m/s cruzando a linha de contato entre t=1000 e t=1100 (onde exatamente, pouco importa aqui)
+    const res = r.frame({ x: 0, y: 1, z: z0, t: 1000 - (0.2 / 12) * 1000 }, { x: 0, y: 1, z: z0 + 1.2, t: 1000 + (1.0 / 12) * 1000 }, true);
+    expect(res?.kind).toBe("hit");
+    if (res?.kind === "hit") {
+      expect(res.contact.vz).toBeCloseTo(12, 5);
+      expect(classifyTiming(res.offsetMs, res.contact.vz)).toBe("late");
+    }
   });
 });

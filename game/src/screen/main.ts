@@ -321,7 +321,7 @@ function handleResolution(res: Resolution | null) {
     res.offsetMs, res.contact, res.swing.side, res.swing.power, player.group.position.x, playerHand, res.swing.sideMargin,
     plannedSide ?? undefined,
   );
-  timingBar.show(res.offsetMs, null);
+  timingBar.show(res.offsetMs, null, res.contact.vz);
   sfx.hit(shot.power);
   // Sai da raquete: num golpe atrasado a bola já passou da linha de contato (ver launchPoint).
   const from = launchPoint({ x: ball.x, y: ball.y, z: ball.z });

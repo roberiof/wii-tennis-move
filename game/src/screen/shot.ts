@@ -10,6 +10,11 @@ export interface Point3 extends Point2 {
   y: number;
 }
 
+/** Ponto em que a bola cruzou a linha de contato, com a velocidade dela em z (m/s) nesse instante. */
+export interface ContactPoint extends Point3 {
+  vz?: number;
+}
+
 /** Golpe aceito pela tela (dentro da janela). Swing fora da janela não gera ShotResult. */
 export interface ShotResult {
   /** t_swing − t_contato, em ms (negativo = adiantado). */
@@ -28,7 +33,7 @@ export interface ShotResult {
   /** Força recebida, 0..1 (antes da penalidade de lado errado). */
   power: number;
   /** Onde a bola cruzou a linha de contato (decide o lado esperado e a cruzada/paralela). */
-  contact: Point3;
+  contact: ContactPoint;
   /** Onde a bola deve quicar. */
   target: Point2;
 }
@@ -40,11 +45,26 @@ export function handSign(hand: Hand): Side {
   return hand === "right" ? 1 : -1;
 }
 
-/** Offset (ms) → adiantado / no tempo / atrasado. */
-export function classifyTiming(offsetMs: number): Timing {
+/**
+ * Offset (ms) → adiantado / no tempo / atrasado. Com `vz` (velocidade da bola em z no contato, m/s), decide pela
+ * posição da bola em relação à raquete no instante do golpe (earlyDist / lateDist); sem ela, pelas faixas em ms.
+ */
+export function classifyTiming(offsetMs: number, vz?: number): Timing {
+  if (vz !== undefined && vz > 0) {
+    const d = (offsetMs / 1000) * vz; // metros que a bola andou além da linha de contato
+    if (d < -TUNING.earlyDist) return "early";
+    if (d > TUNING.lateDist) return "late";
+    return "on-time";
+  }
   if (offsetMs < -TUNING.earlyMs) return "early";
   if (offsetMs > TUNING.lateMs) return "late";
   return "on-time";
+}
+
+/** Limites (ms) das faixas para uma bola a `vz` m/s: onde a régua de timing desenha cedo · no tempo · tarde. */
+export function timingBoundsMs(vz?: number): { early: number; late: number } {
+  if (vz === undefined || vz <= 0) return { early: TUNING.earlyMs, late: TUNING.lateMs };
+  return { early: (TUNING.earlyDist / vz) * 1000, late: (TUNING.lateDist / vz) * 1000 };
 }
 
 /**
@@ -55,7 +75,7 @@ export function timingIfSwungNow(z: number, vz: number): Timing | null {
   if (vz <= 0) return null;
   const offsetMs = ((z - TUNING.contactZ) / vz) * 1000;
   if (offsetMs < -TUNING.windowEarlyMs || offsetMs > TUNING.windowLateMs) return null;
-  return classifyTiming(offsetMs);
+  return classifyTiming(offsetMs, vz);
 }
 
 /** Golpe que a posição da bola pede: bola do lado da mão = forehand. */
@@ -125,10 +145,10 @@ export function sideInDoubt(sideMargin: number | undefined): boolean {
  * sai da posição da bola em relação ao jogador no contato.
  */
 export function buildShot(
-  offsetMs: number, contact: Point3, side: Side, power: number, playerX: number, hand: Hand, sideMargin?: number,
+  offsetMs: number, contact: ContactPoint, side: Side, power: number, playerX: number, hand: Hand, sideMargin?: number,
   planned?: Side,
 ): ShotResult {
-  const timing = classifyTiming(offsetMs);
+  const timing = classifyTiming(offsetMs, contact.vz);
   const expected = planned ?? expectedSide(contact.x, playerX, hand);
   const matches = side === expected;
   const sideDoubt = !matches && sideInDoubt(sideMargin);
@@ -153,7 +173,7 @@ export interface SwingInput {
 }
 
 export type Resolution =
-  | { kind: "hit"; swing: SwingInput; offsetMs: number; contact: Point3 }
+  | { kind: "hit"; swing: SwingInput; offsetMs: number; contact: ContactPoint }
   | { kind: "miss"; swing: SwingInput; offsetMs: number; reason: "early" | "late" };
 
 interface Sample extends Point3 {
@@ -168,7 +188,7 @@ interface Sample extends Point3 {
  * - Erro (cedo ou tarde demais) não encerra a bola: outro swing ainda pode acertar.
  */
 export class ShotResolver {
-  private contact: { t: number; point: Point3 } | null = null;
+  private contact: { t: number; point: ContactPoint } | null = null;
   private pending: SwingInput | null = null;
   private done = false;
 
@@ -187,7 +207,9 @@ export class ShotResolver {
     if (!(prev.z < this.contactZ && cur.z >= this.contactZ)) return null;
     const f = (this.contactZ - prev.z) / (cur.z - prev.z);
     const lerp = (a: number, b: number) => a + f * (b - a);
-    this.contact = { t: lerp(prev.t, cur.t), point: { x: lerp(prev.x, cur.x), y: lerp(prev.y, cur.y), z: this.contactZ } };
+    const dt = (cur.t - prev.t) / 1000;
+    const vz = dt > 0 ? (cur.z - prev.z) / dt : undefined;
+    this.contact = { t: lerp(prev.t, cur.t), point: { x: lerp(prev.x, cur.x), y: lerp(prev.y, cur.y), z: this.contactZ, vz } };
     const p = this.pending;
     this.pending = null;
     return p ? this.evaluate(p) : null;

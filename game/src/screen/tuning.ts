@@ -13,9 +13,20 @@ export const TUNING = {
   /** Janela de acerto em relação ao t_contato (ms). */
   windowEarlyMs: 350,
   windowLateMs: 250,
-  /** Faixas: offset < −earlyMs = adiantado; > lateMs = atrasado; no meio = no tempo. */
+  /**
+   * Faixas em ms: usadas só sem a velocidade da bola (fallback). Com ela, o timing é pela posição (abaixo).
+   * offset < −earlyMs = adiantado; > lateMs = atrasado; no meio = no tempo.
+   */
   earlyMs: 120,
   lateMs: 80,
+  /**
+   * Timing pela posição da bola no instante do golpe, em metros a partir da linha de contato (+ = já passou):
+   * antes de −earlyDist = adiantado; depois de lateDist = atrasado. lateDist = onde fica a raquete
+   * (standBehind + 0,2 m da raquete atrás do corpo): bola que passou da raquete é atrasada, em qualquer velocidade.
+   * Antes, com 80 ms fixos, a 24 m/s a bola ficava 1,2 m atrás da raquete e ainda contava "no tempo".
+   */
+  earlyDist: 1.5,
+  lateDist: 0.7,
 
   /** Lateral do alvo para cruzada/paralela (m). */
   crossX: 3.5,

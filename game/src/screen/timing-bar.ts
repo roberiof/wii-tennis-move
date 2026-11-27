@@ -1,5 +1,6 @@
 // Régua de timing: depois de cada golpe, mostra onde ele caiu na janela (cedo · no tempo · tarde).
 
+import { timingBoundsMs } from "./shot";
 import { TUNING } from "./tuning";
 
 /** Posição (0..1) do offset na régua, que vai de −windowEarlyMs a +windowLateMs; fora da janela fica na ponta. */
@@ -18,17 +19,24 @@ const VISIBLE_MS = 2500;
 
 export function createTimingBar(root: HTMLElement) {
   const [early, onTime, late] = Array.from(root.querySelectorAll<HTMLElement>(".tb-band"));
-  // Larguras proporcionais às faixas reais
-  early.style.flexGrow = String(TUNING.windowEarlyMs - TUNING.earlyMs);
-  onTime.style.flexGrow = String(TUNING.earlyMs + TUNING.lateMs);
-  late.style.flexGrow = String(TUNING.windowLateMs - TUNING.lateMs);
+  /** Larguras proporcionais às faixas reais, que dependem da velocidade da bola (timing pela posição). */
+  function bands(vz?: number) {
+    const b = timingBoundsMs(vz);
+    const e = Math.min(b.early, TUNING.windowEarlyMs);
+    const l = Math.min(b.late, TUNING.windowLateMs);
+    early.style.flexGrow = String(TUNING.windowEarlyMs - e);
+    onTime.style.flexGrow = String(e + l);
+    late.style.flexGrow = String(TUNING.windowLateMs - l);
+  }
+  bands();
   const marker = root.querySelector<HTMLElement>(".tb-marker")!;
   const label = root.querySelector<HTMLElement>(".tb-label")!;
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   return {
-    /** `miss`: golpe fora da janela (a bola não foi rebatida). */
-    show(offsetMs: number, miss: "early" | "late" | null) {
+    /** `miss`: golpe fora da janela (a bola não foi rebatida). `vz`: velocidade da bola no contato. */
+    show(offsetMs: number, miss: "early" | "late" | null, vz?: number) {
+      bands(vz);
       marker.style.left = `${barFraction(offsetMs) * 100}%`;
       marker.classList.toggle("miss", miss !== null);
       label.textContent = miss === "early" ? `cedo demais (${offsetLabel(offsetMs)})`
