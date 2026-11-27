@@ -408,6 +408,7 @@ function animate(currentTime: number) {
     plannedSide = null;
     sideLocked = false;
     sideCue.update(null, false, playerHand, player.group.position, camera);
+    timingBar.idle();
     player.setTargetPosition(0, READY_Z);
     player.update(dt);
     renderer.render(scene, camera);
@@ -454,6 +455,9 @@ function animate(currentTime: number) {
   camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.group.position.x * 0.45, 0.05);
 
   sideCue.update(incoming() ? plannedSide : null, sideLocked, playerHand, player.group.position, camera);
+  // Régua ao vivo: onde um golpe feito agora cairia (mesma conta do ShotResolver: bola até a linha de contato).
+  if (active && incoming() && ball.vz > 0) timingBar.live(((ball.z - TUNING.contactZ) / ball.vz) * 1000, ball.vz);
+  else timingBar.idle();
   renderer.render(scene, camera);
 }
 

@@ -112,7 +112,7 @@
         align-items: center;
         gap: 14px;
       }
-      /* Régua de timing (depois de cada golpe) */
+      /* Régua de timing: ao vivo enquanto a bola vem; congela no golpe */
       .timing-bar {
         width: min(460px, calc(100vw - 64px));
         background: rgba(255, 255, 255, 0.6);
@@ -138,11 +138,28 @@
       .tb-band {
         flex: 1 1 0;
       }
-      .tb-band:first-child {
+      .tb-wait {
         border-radius: 7px 0 0 7px;
+        background: #b9cbd8;
       }
-      .tb-band:nth-child(3) {
+      .tb-late {
         border-radius: 0 7px 7px 0;
+      }
+      .tb-band {
+        transition: filter 0.1s ease, transform 0.1s ease;
+      }
+      /* Ao vivo: a faixa em que o golpe cairia agora fica em destaque */
+      .timing-bar.live .tb-band:not(.tb-current) {
+        filter: saturate(0.45) opacity(0.6);
+      }
+      .tb-band.tb-current {
+        transform: scaleY(1.35);
+      }
+      .timing-bar.live .tb-marker {
+        transition: none;
+      }
+      .timing-bar.live .tb-label {
+        font-size: 14px;
       }
       .tb-early {
         background: #2f8cff;
@@ -478,12 +495,13 @@
       <div class="bottom-bar">
         <div class="timing-bar" id="timing-bar">
           <div class="tb-track">
+            <div class="tb-band tb-wait"></div>
             <div class="tb-band tb-early"></div>
             <div class="tb-band tb-on"></div>
             <div class="tb-band tb-late"></div>
             <div class="tb-marker"></div>
           </div>
-          <div class="tb-legend"><span>CEDO</span><span class="tb-label"></span><span>TARDE</span></div>
+          <div class="tb-legend"><span>LONGE</span><span class="tb-label"></span><span>TARDE</span></div>
         </div>
         <div class="hint-bar" id="hint-bar"></div>
       </div>
