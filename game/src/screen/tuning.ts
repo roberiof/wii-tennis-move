@@ -4,6 +4,11 @@
 export const TUNING = {
   /** Linha de contato: o instante em que a bola a cruza é o t_contato (golpe "perfeito"). */
   contactZ: 9.3,
+  /**
+   * O jogador espera e rebate este tanto (m) atrás da linha de contato: o golpe no tempo acontece na frente do
+   * corpo e o atrasado ao lado dele, em vez de a bola já ter passado. Valor inicial, ajustado a olho.
+   */
+  standBehind: 0.5,
 
   /** Janela de acerto em relação ao t_contato (ms). */
   windowEarlyMs: 350,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildShot, chooseSide, classifyTiming, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
+  buildShot, chooseSide, classifyTiming, launchPoint, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
   type SwingInput,
 } from "../src/screen/shot";
 import { TUNING } from "../src/screen/tuning";
@@ -192,5 +192,19 @@ describe("lado pedido (chooseSide) e lado planejado no golpe", () => {
     const wrong = buildShot(0, contact, -1, 0.8, 2, "right", undefined, 1);
     expect(wrong.sideOk).toBe(false);
     expect(wrong.expected).toBe(1);
+  });
+});
+
+describe("launchPoint (golpe atrasado sai da raquete)", () => {
+  it("bola antes do corpo sai de onde está", () => {
+    const p = { x: 1, y: 1, z: TUNING.contactZ };
+    expect(launchPoint(p)).toEqual(p);
+  });
+
+  it("bola que já passou do corpo volta para a altura do corpo", () => {
+    const p = launchPoint({ x: 1, y: 0.2, z: TUNING.contactZ + 3 });
+    expect(p.z).toBe(TUNING.contactZ + TUNING.standBehind);
+    expect(p.y).toBe(0.6);
+    expect(p.x).toBe(1);
   });
 });

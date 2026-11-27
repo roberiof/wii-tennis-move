@@ -96,6 +96,18 @@ export function pickTarget(timing: Timing, power: number, contactX: number, side
   return { x: (timing === "early" ? -1 : 1) * contactSide * TUNING.crossX, z };
 }
 
+/**
+ * De onde a bola rebatida sai. Num golpe atrasado ela já passou da linha de contato; se saísse de onde está,
+ * apareceria atrás do jogador. Sai no máximo da altura do corpo (`contactZ + standBehind`), na raquete.
+ */
+export function launchPoint(ball: Point3): Point3 {
+  return {
+    x: ball.x,
+    y: Math.max(ball.y, 0.6),
+    z: Math.min(ball.z, TUNING.contactZ + TUNING.standBehind),
+  };
+}
+
 /** Força efetiva e velocidade horizontal, com a penalidade de lado errado. */
 export function shotPower(power: number, sideOk: boolean): { power: number; hSpeed: number } {
   const p = sideOk ? power : power * TUNING.wrongSidePower;

@@ -4,7 +4,7 @@ import { Character } from "./character";
 import { aimShot, TennisBall } from "./physics";
 import type { CalibMessage, GameMode, Hand, Side, Timing } from "../shared/messages";
 import { airconsoleScreenLink, type ScreenLink } from "../net/link";
-import { buildShot, chooseSide, handSign, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
+import { buildShot, chooseSide, handSign, launchPoint, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
 import { createSideCue } from "./side-cue";
 import { TUNING } from "./tuning";
 import { createClock } from "./clock";
@@ -65,7 +65,9 @@ scene.add(ball.shadow);
 
 // Jogador 1 (Azul/Ciano clássico do MSN / Windows Live Messenger)
 const player = new Character({ color: 0x00c3ff });
-player.group.position.set(0, 0, 9.5);
+/** Onde o jogador espera e rebate: um pouco atrás da linha de contato (TUNING.standBehind). */
+const READY_Z = TUNING.contactZ + TUNING.standBehind;
+player.group.position.set(0, 0, READY_Z);
 scene.add(player.group);
 
 // --- HUD ---
@@ -304,8 +306,8 @@ function handleResolution(res: Resolution | null) {
   );
   timingBar.show(res.offsetMs, null);
   sfx.hit(shot.power);
-  // Sai de onde a bola está agora (num golpe atrasado, já passou da linha de contato) e mira o alvo.
-  const from = { x: ball.x, y: ball.y, z: ball.z };
+  // Sai da raquete: num golpe atrasado a bola já passou da linha de contato (ver launchPoint).
+  const from = launchPoint({ x: ball.x, y: ball.y, z: ball.z });
   ball.launch(from, aimShot(from, shot.target, shotPower(shot.power, shot.sideOk).hSpeed, TUNING.netClearance), "player");
   active.onShot(shot);
 
@@ -361,7 +363,7 @@ function animate(currentTime: number) {
     plannedSide = null;
     sideLocked = false;
     sideCue.update(null, false, playerHand, player.group.position, camera);
-    player.setTargetPosition(0, 9.5);
+    player.setTargetPosition(0, READY_Z);
     player.update(dt);
     renderer.render(scene, camera);
     return;
@@ -390,12 +392,12 @@ function animate(currentTime: number) {
       plannedSide = chooseSide(predictedX, playerHand, plannedSide);
       sideLocked = ball.z > 0; // passou a rede: o golpe pedido não muda mais
     }
-    player.setTargetPosition(standX(predictedX, plannedSide ?? 1, playerHand), TUNING.contactZ);
+    player.setTargetPosition(standX(predictedX, plannedSide ?? 1, playerHand), READY_Z);
   } else {
     // Bola indo embora: volta suavemente para o centro da quadra
     plannedSide = null;
     sideLocked = false;
-    player.setTargetPosition(0, 9.5);
+    player.setTargetPosition(0, READY_Z);
   }
 
   // 4. O modo cuida do outro lado (parede, máquina ou CPU) e do fim do rally/tentativa.
