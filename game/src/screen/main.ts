@@ -103,8 +103,15 @@ const clock = createClock(ac);
 const debug = createDebugPanel(document.getElementById("debug-panel")!, clock);
 const timingBar = createTimingBar(document.getElementById("timing-bar")!);
 
-/** S3: um jogador. O primeiro celular controla; os outros são ignorados até a S5. */
+/** Um jogador: quem age (golpe, menu, calibração) controla; os outros são ignorados. */
 const seat = new Seat();
+
+/** Ação do celular `id`: ele assume o lugar; se o dono mudou, manda a fase atual para ele. */
+function act(id: number) {
+  if (!seat.takeOver(id)) return;
+  sendState();
+  renderMenuStatus();
+}
 
 if (ac) {
   ac.onReady = (code) => {
@@ -126,12 +133,14 @@ if (ac) {
   const l = airconsoleScreenLink(ac);
   link = l;
   l.onSwing((from, msg) => {
-    if (!seat.claim(from)) return;
+    act(from);
     registerPlayerSwing({ t: msg.t, power: msg.power, side: msg.side, deviceId: from, arrivedAt: clock.now(), sideMargin: msg.sideMargin });
   });
   l.on({
     calib: (from, m) => {
-      if (!seat.claim(from)) return;
+      // Sem mão escolhida é só o estado inicial de um controle recém-aberto (ex.: virtual do simulador): passivo.
+      if (m.hand !== null) act(from);
+      else if (!seat.claim(from)) return;
       renderMenuStatus();
       if (m.hand) playerHand = m.hand;
       renderCalib(m);
@@ -144,7 +153,7 @@ if (ac) {
       if (seat.claim(from)) debug.test(m);
     },
     mode: (from, m) => {
-      if (!seat.claim(from)) return;
+      act(from);
       renderMenuStatus();
       dispatch({ type: "mode", mode: m.mode });
     },

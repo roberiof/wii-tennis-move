@@ -61,4 +61,13 @@ describe("um jogador (Seat)", () => {
     expect(seat.claim(7)).toBe(true);
     expect(seat.claim(5)).toBe(false);
   });
+
+  it("quem age assume: o celular real toma o lugar do controle virtual que só conectou", () => {
+    const seat = new Seat();
+    seat.claim(1); // controle virtual do simulador conectou primeiro
+    expect(seat.takeOver(2)).toBe(true); // celular real fez um golpe ou escolheu no menu
+    expect(seat.owner).toBe(2);
+    expect(seat.claim(1)).toBe(false);
+    expect(seat.takeOver(2)).toBe(false); // já era o dono
+  });
 });
