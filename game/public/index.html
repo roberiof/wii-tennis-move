@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wii Tennis Move</title>
+    <!-- Home do deploy: leva ao simulador do AirConsole já com este jogo (screen.html + controller.html). -->
+    <script>
+      location.replace("https://www.airconsole.com/simulator/#debug:" + location.origin + "/");
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 24px">
+    <p>Abrindo o jogo no simulador do AirConsole…</p>
+    <p><a id="go" href="#">Clique aqui se não abrir sozinho.</a></p>
+    <script>
+      document.getElementById("go").href = "https://www.airconsole.com/simulator/#debug:" + location.origin + "/";
+    </script>
+  </body>
+</html>
