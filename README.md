@@ -2,9 +2,20 @@
 
 Tênis no navegador. **O celular é a raquete.**
 
-Para quem não é muito de games e quer se divertir rápido: sem controle, sem instalar nada, partidas curtas.
-
 Projeto da cadeira de Jogos Digitais, UFPE/CIn, 2026.2.
+
+## 👋 Para quem é
+
+**Lucas, 21 anos, universitário** (persona fictícia, dos slides da proposta e do acompanhamento):
+
+> "Quero começar rápido e tentar bater meu recorde."
+
+- Quer partidas curtas entre os estudos, regras fáceis de aprender e desafios para repetir.
+- Gosta de jogos casuais, como Fruit Ninja.
+- Tem celular e notebook, mas não tem controle.
+- Compara pontuações com os amigos.
+
+Para atender o Lucas: conexão simples, instruções visuais e comandos responsivos.
 
 ## 🎬 Demo
 
