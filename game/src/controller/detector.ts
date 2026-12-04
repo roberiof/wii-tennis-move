@@ -21,6 +21,13 @@ export interface DetectorParams {
    * a volta do braço. Inferência (não medida): a volta gira no sentido contrário ao golpe.
    */
   reverseLockout: number;
+  /**
+   * Espera (ms) depois do fim de um swing antes de enviá-lo. Se nesse meio-tempo começar um swing de sentido
+   * oposto e mais forte, o primeiro era o backswing (preparação) e é trocado pelo segundo.
+   */
+  hold: number;
+  /** Tempo máximo (ms) que o swing seguinte tem para ficar mais forte que o guardado; depois disso, o guardado sai. */
+  supersedeCap: number;
 }
 
 export const DEFAULT_PARAMS: DetectorParams = {
@@ -30,6 +37,8 @@ export const DEFAULT_PARAMS: DetectorParams = {
   maxPeak: 1400,
   timeout: 550,
   reverseLockout: 600,
+  hold: 120,
+  supersedeCap: 160,
 };
 
 export interface DetectedSwing {
@@ -46,13 +55,20 @@ export interface DetectedSwing {
   axis: Axis;
   /** Instante do pico, no relógio de `now` (performance.now() no celular). */
   t: number;
+  /** Início e fim do movimento, no mesmo relógio (só depuração: onde a régua estava em cada ponto). */
+  startT: number;
+  endT: number;
 }
 
 const AXES: Axis[] = ["alpha", "beta", "gamma"];
 
 /**
  * Detector de pico de rotação: `t` é o instante do pico; `side` é o sinal do eixo dominante no pico.
- * Swing de sentido oposto ao anterior, começando até `reverseLockout` ms depois dele, é descartado.
+ * Swing de sentido oposto ao anterior, começando até `reverseLockout` ms depois dele, é descartado (volta do braço).
+ *
+ * Backswing: levar a raquete para trás também passa do limiar e vinha sendo enviado como golpe, enquanto o golpe
+ * de verdade, logo depois e no sentido oposto, caía na pausa ou era descartado como volta. Por isso cada swing
+ * espera `hold` ms antes de sair: se outro de sentido oposto começar nesse tempo e ficar mais forte, ele vence.
  */
 export function createSwingDetector(params: DetectorParams, onSwing: (s: DetectedSwing) => void) {
   let inSwing = false;
@@ -64,13 +80,29 @@ export function createSwingDetector(params: DetectorParams, onSwing: (s: Detecte
   let lastEnd = -Infinity;
   let lastSide: Side | null = null;
   let dir: Rotation = { alpha: 0, beta: 0, gamma: 0 };
+  /** Swing terminado, esperando para ver se era backswing. */
+  let held: DetectedSwing | null = null;
+  let heldEnd = 0;
+  /** O swing em curso começou durante a espera de `held` (pode substituí-lo). */
+  let challenger = false;
+
+  function release(): void {
+    if (!held) return;
+    onSwing(held);
+    lastEnd = heldEnd;
+    lastSide = held.side;
+    held = null;
+  }
 
   return (r: Rotation, now: number): void => {
     const mag = Math.hypot(r.alpha, r.beta, r.gamma);
 
     if (!inSwing) {
-      if (mag > params.start && now - lastEnd > params.refractory) {
+      if (held && now - heldEnd > params.hold) release();
+      const canStart = held ? true : now - lastEnd > params.refractory;
+      if (mag > params.start && canStart) {
         inSwing = true;
+        challenger = held !== null;
         swingStart = now;
         peak = 0;
         dir = { alpha: 0, beta: 0, gamma: 0 };
@@ -90,13 +122,30 @@ export function createSwingDetector(params: DetectorParams, onSwing: (s: Detecte
       peakSign = r[peakAxis] >= 0 ? 1 : -1;
     }
 
+    if (challenger && held) {
+      if (peakSign !== held.side && peak > held.peak) {
+        held = null; // era o backswing: o swing em curso é o golpe
+        challenger = false;
+      } else if (now - swingStart > params.supersedeCap) {
+        release(); // não superou a tempo: o guardado era o golpe
+      }
+    }
+
     if (mag < params.end || now - swingStart > params.timeout) {
       inSwing = false;
+      if (challenger) {
+        // Começou na espera e não superou o guardado: volta do braço ou repetição dentro da pausa.
+        challenger = false;
+        release();
+        return;
+      }
       const isReturn = lastSide !== null && peakSign !== lastSide && swingStart - lastEnd < params.reverseLockout;
       if (isReturn) return; // não conta como swing nem renova as janelas
-      onSwing({ power: Math.min(peak / params.maxPeak, 1), side: peakSign, dir, peak, axis: peakAxis, t: peakT });
-      lastEnd = now;
-      lastSide = peakSign;
+      held = {
+        power: Math.min(peak / params.maxPeak, 1), side: peakSign, dir, peak, axis: peakAxis, t: peakT,
+        startT: swingStart, endT: now,
+      };
+      heldEnd = now;
     }
   };
 }

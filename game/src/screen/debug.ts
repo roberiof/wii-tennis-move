@@ -5,6 +5,14 @@ import type { Clock } from "./clock";
 import type { TestMessage } from "../shared/messages";
 import { tallyText, totalTally } from "../shared/test-text";
 import type { Point2, Resolution, ShotResult, SwingInput } from "./shot";
+import { liveZone, type LiveZone } from "./timing-bar";
+import { TUNING } from "./tuning";
+
+const ZONE: Record<LiveZone, string> = { wait: "cinza", early: "AZUL", "on-time": "VERDE", late: "LARANJA" };
+/** Faixa da régua para um offset (ms) em relação à linha de contato; além da janela tardia = passou. */
+export function zoneName(offsetMs: number, vz = 12): string {
+  return offsetMs > TUNING.windowLateMs ? "passou" : ZONE[liveZone(offsetMs, vz)];
+}
 
 const SIDE = (s: number) => (s > 0 ? "forehand" : "backhand");
 const ms = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} ms`;
@@ -15,6 +23,7 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
   let swing = "—";
   let latency = "—";
   let result = "—";
+  let motion = "—";
   let side = "—";
   let target: Point2 | null = null;
   let bounce = "—";
@@ -27,6 +36,7 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
       `swing: ${swing}`,
       `latência: ${latency}`,
       `resultado: ${result}`,
+      `<b>régua no movimento: ${motion}</b>`,
       `lado: ${side}`,
       `alvo: ${target ? `x ${m(target.x)} · z ${m(target.z)}` : "—"}`,
       `quique: ${bounce}`,
@@ -66,13 +76,20 @@ export function createDebugPanel(el: HTMLElement, clock: Clock) {
       result = "aguardando a bola…";
       render();
     },
+    /** Onde a régua estava no início, no pico (o que conta) e no fim do movimento do celular. */
+    motion(offsetMs: number, s: SwingInput, vz?: number) {
+      if (s.startMs === undefined || s.endMs === undefined) { motion = "— (teclado)"; render(); return; }
+      const at = (d: number) => `${zoneName(offsetMs + d, vz)} (${ms(offsetMs + d)})`;
+      motion = `início ${at(s.startMs)} · pico ${at(0)} · fim ${at(s.endMs)}`;
+      render();
+    },
     miss(r: Extract<Resolution, { kind: "miss" }>) {
       result = `ERROU: ${r.reason === "early" ? "cedo" : "tarde"} demais (${ms(r.offsetMs)})`;
       render();
     },
     hit(shot: ShotResult) {
       result = `acerto · ${shot.timing} (${ms(shot.offsetMs)}) · contato x ${m(shot.contact.x)}`;
-      const expected = shot.sideOk && !shot.sideDoubt ? shot.side : -shot.side;
+      const expected = shot.expected;
       const verdict = shot.sideDoubt ? "✓ (na dúvida, aceito)" : shot.sideOk ? "✓" : "✗ (lado errado)";
       side = `${SIDE(shot.side)} · esperado ${SIDE(expected)} ${verdict}`;
       target = shot.target;

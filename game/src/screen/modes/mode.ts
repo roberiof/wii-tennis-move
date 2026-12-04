@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import type { GameMode, Hand } from "../../shared/messages";
 import type { Character } from "../character";
 import type { TennisBall } from "../physics";
+import type { ScoreView } from "../score";
 import type { Point2, Point3, ShotResult } from "../shot";
 
 /** Quique da bola; `half` diz em que metade caiu (jogador em z > 0). */
@@ -39,6 +40,8 @@ export interface ModeContext {
   /** Mão do jogador (da calibração). */
   hand(): Hand;
   showLesson(v: LessonView | null): void;
+  /** Placar da partida (null = esconder). Só a Partida vs CPU usa; a tela esconde o placar ao trocar de modo. */
+  showScore?(v: ScoreView | null): void;
 }
 
 export interface Mode {

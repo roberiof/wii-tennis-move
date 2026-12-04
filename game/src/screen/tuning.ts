@@ -4,13 +4,29 @@
 export const TUNING = {
   /** Linha de contato: o instante em que a bola a cruza é o t_contato (golpe "perfeito"). */
   contactZ: 9.3,
+  /**
+   * O jogador espera e rebate este tanto (m) atrás da linha de contato: o golpe no tempo acontece na frente do
+   * corpo e o atrasado ao lado dele, em vez de a bola já ter passado. Valor inicial, ajustado a olho.
+   */
+  standBehind: 0.5,
 
   /** Janela de acerto em relação ao t_contato (ms). */
   windowEarlyMs: 350,
   windowLateMs: 250,
-  /** Faixas: offset < −earlyMs = adiantado; > lateMs = atrasado; no meio = no tempo. */
+  /**
+   * Faixas em ms: usadas só sem a velocidade da bola (fallback). Com ela, o timing é pela posição (abaixo).
+   * offset < −earlyMs = adiantado; > lateMs = atrasado; no meio = no tempo.
+   */
   earlyMs: 120,
   lateMs: 80,
+  /**
+   * Timing pela posição da bola no instante do golpe, em metros a partir da linha de contato (+ = já passou):
+   * antes de −earlyDist = adiantado; depois de lateDist = atrasado. lateDist = onde fica a raquete
+   * (standBehind + 0,2 m da raquete atrás do corpo): bola que passou da raquete é atrasada, em qualquer velocidade.
+   * Antes, com 80 ms fixos, a 24 m/s a bola ficava 1,2 m atrás da raquete e ainda contava "no tempo".
+   */
+  earlyDist: 1.5,
+  lateDist: 0.7,
 
   /** Lateral do alvo para cruzada/paralela (m). */
   crossX: 3.5,
@@ -37,6 +53,8 @@ export const TUNING = {
 
   /** Movimento automático: bola além disto (m) para o lado do backhand → posiciona de backhand. */
   backhandX: 1.0,
+  /** Folga (m) além do limiar backhandX para trocar o golpe pedido já escolhido (histerese). */
+  sideHysteresis: 0.6,
   /** Distância lateral (m) entre o corpo e o ponto de contato (a raquete fica a 0,7 m do corpo). */
   reach: 0.7,
 
@@ -83,4 +101,39 @@ export const TUNING = {
   laneFarZ: -11.5,
   /** Acertos para passar de lição. */
   hitsToAdvance: 3,
+
+  /** Partida vs CPU: games para vencer o set (sem vantagem: em 40-40, o próximo ponto decide o game). */
+  matchGames: 3,
+  /** Pausa antes de cada saque (ms), para o jogador se preparar; e entre o fim do ponto e o próximo saque. */
+  servePauseMs: 1400,
+  pointPauseMs: 1500,
+  /** Resultado da partida na tela antes de recomeçar (ms). */
+  matchOverMs: 4000,
+  /**
+   * Saque do jogador: a bola sobe de serveTossZ (à frente da linha de contato, ao lado do forehand) e cruza a linha
+   * de contato serveTossTime segundos depois, na altura wallContactY, indo para +z. Valores iniciais, não medidos.
+   */
+  serveTossZ: 8.5,
+  serveTossY: 1.3,
+  serveTossTime: 1.1,
+  /** Saque da CPU: sai do fundo, nesta altura, com esta velocidade em z (m/s); a bola chega jogável (playableShot). */
+  cpuServeZ: -11.5,
+  cpuServeY: 2.4,
+  cpuServeSpeed: 14,
+  /** A CPU rebate depois do quique, quando a bola passa de cpuHitZ abaixo de cpuReachY (ou, em qualquer altura, de cpuLastZ). */
+  cpuHitZ: -7.5,
+  cpuReachY: 2.8,
+  cpuLastZ: -11.5,
+  /** Volta da CPU: velocidade em z entre estes valores (m/s) e quique com abs(x) até cpuReturnMaxX. */
+  cpuMinSpeed: 12,
+  cpuMaxSpeed: 16,
+  cpuReturnMaxX: 3,
+  /**
+   * Chance de erro da CPU = cpuErrorBase + cpuErrorPower × força do golpe + cpuErrorSide × lateral (abs(x do alvo) / crossX),
+   * limitada a cpuErrorMax. Valores iniciais, não medidos.
+   */
+  cpuErrorBase: 0.12,
+  cpuErrorPower: 0.2,
+  cpuErrorSide: 0.2,
+  cpuErrorMax: 0.5,
 };

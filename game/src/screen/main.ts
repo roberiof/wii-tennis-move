@@ -4,7 +4,8 @@ import { Character } from "./character";
 import { aimShot, TennisBall } from "./physics";
 import type { CalibMessage, GameMode, Hand, Side, Timing } from "../shared/messages";
 import { airconsoleScreenLink, type ScreenLink } from "../net/link";
-import { buildShot, handSign, preferredSide, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
+import { buildShot, chooseSide, handSign, launchPoint, ShotResolver, shotPower, standX, type Resolution, type SwingInput } from "./shot";
+import { createSideCue } from "./side-cue";
 import { TUNING } from "./tuning";
 import { createClock } from "./clock";
 import { createDebugPanel } from "./debug";
@@ -13,8 +14,14 @@ import type { LessonView, Mode, ModeContext, ModeFactory } from "./modes/mode";
 import { createWallMode } from "./modes/wall";
 import { createTargetsMode } from "./modes/targets";
 import { createCpuDemoMode } from "./modes/cpu-demo";
+import { createMatchMode } from "./modes/match";
+import type { ScoreView } from "./score";
 import { createTimingBar } from "./timing-bar";
 import { INITIAL, modeOf, reduce, sameState, Seat, type GameEvent, type GameState } from "./game";
+import { sfx } from "./audio";
+import { createHelp } from "./help";
+import { createHintBar, MODE_NAME } from "./hint-bar";
+import { createRestartConfirm } from "./restart";
 
 // --- Inicialização da Cena e Renderizador Three.js ---
 const container = document.getElementById("canvas-container")!;
@@ -61,7 +68,9 @@ scene.add(ball.shadow);
 
 // Jogador 1 (Azul/Ciano clássico do MSN / Windows Live Messenger)
 const player = new Character({ color: 0x00c3ff });
-player.group.position.set(0, 0, 9.5);
+/** Onde o jogador espera e rebate: um pouco atrás da linha de contato (TUNING.standBehind). */
+const READY_Z = TUNING.contactZ + TUNING.standBehind;
+player.group.position.set(0, 0, READY_Z);
 scene.add(player.group);
 
 // --- HUD ---
@@ -103,8 +112,22 @@ const clock = createClock(ac);
 const debug = createDebugPanel(document.getElementById("debug-panel")!, clock);
 const timingBar = createTimingBar(document.getElementById("timing-bar")!);
 
-/** S3: um jogador. O primeiro celular controla; os outros são ignorados até a S5. */
+/** Um jogador: quem age (golpe, menu, calibração) controla; os outros são ignorados. */
 const seat = new Seat();
+
+/** Ação do celular `id`: ele assume o lugar; se o dono mudou, manda a fase atual para ele. */
+function act(id: number) {
+  if (!seat.takeOver(id)) return;
+  sendState();
+  renderMenuStatus();
+}
+
+// Modal "Como jogar" (tecla H, botão do celular) e barra de baixo contextual.
+// A cada abertura ou fechamento, o celular que controla acerta o texto do botão.
+const help = createHelp(document.getElementById("help-modal")!, (open) => {
+  if (link && seat.owner !== null) link.send(seat.owner, { type: "help", open });
+});
+const setHint = createHintBar(document.getElementById("hint-bar")!);
 
 if (ac) {
   ac.onReady = (code) => {
@@ -126,16 +149,20 @@ if (ac) {
   const l = airconsoleScreenLink(ac);
   link = l;
   l.onSwing((from, msg) => {
-    if (!seat.claim(from)) return;
-    registerPlayerSwing({ t: msg.t, power: msg.power, side: msg.side, deviceId: from, arrivedAt: clock.now(), sideMargin: msg.sideMargin });
+    act(from);
+    registerPlayerSwing({ t: msg.t, power: msg.power, side: msg.side, deviceId: from, arrivedAt: clock.now(), sideMargin: msg.sideMargin,
+      startMs: msg.startMs, endMs: msg.endMs });
   });
   l.on({
     calib: (from, m) => {
-      if (!seat.claim(from)) return;
+      // Sem mão escolhida é só o estado inicial de um controle recém-aberto (ex.: virtual do simulador): passivo.
+      if (m.hand !== null) act(from);
+      else if (!seat.claim(from)) return;
       renderMenuStatus();
       if (m.hand) playerHand = m.hand;
       renderCalib(m);
       dispatch({ type: "calib", done: m.step === "done" });
+      if (m.step === "done" && m.hand !== null) help.ready(); // celular já calibrado: abre a ajuda uma vez
       // Largada: o "Agora!" já está na tela; só agora o celular passa a aceitar o swing.
       // Confirmação repetida é inofensiva (o celular ignora), então não precisa de controle de duplicata.
       if (m.still) l.send(from, { type: "calib-go", goId: m.goId });
@@ -144,9 +171,14 @@ if (ac) {
       if (seat.claim(from)) debug.test(m);
     },
     mode: (from, m) => {
-      if (!seat.claim(from)) return;
+      act(from);
       renderMenuStatus();
       dispatch({ type: "mode", mode: m.mode });
+    },
+    help: (from, m) => {
+      act(from);
+      help.set(m.open);
+      l.send(from, { type: "help", open: help.isOpen() }); // confirma mesmo sem mudança (celular recarregado)
     },
   });
 }
@@ -191,8 +223,23 @@ function renderLesson(v: LessonView | null) {
   last.classList.toggle("ok", !!v.last?.ok);
 }
 
+// Placar da Partida vs CPU
+const scoreEl = document.getElementById("score-panel")!;
+function renderScore(v: ScoreView | null) {
+  scoreEl.classList.toggle("visible", v !== null);
+  if (!v) return;
+  for (const who of ["player", "cpu"] as const) {
+    document.getElementById(`score-games-${who}`)!.textContent = String(v.games[who]);
+    document.getElementById(`score-name-${who}`)!.classList.toggle("serving", v.server === who && !v.result);
+  }
+  document.getElementById("score-points")!.textContent = v.result ?? v.points;
+  scoreEl.classList.toggle("over", v.result !== null);
+}
+
 // --- Estado do jogo (screen/game.ts) e modos ---
-const MODES: Record<GameMode, ModeFactory> = { wall: createWallMode, targets: createTargetsMode, "cpu-demo": createCpuDemoMode };
+const MODES: Record<GameMode, ModeFactory> = {
+  wall: createWallMode, targets: createTargetsMode, match: createMatchMode, "cpu-demo": createCpuDemoMode,
+};
 
 const modeContext: ModeContext = {
   scene, ball, player,
@@ -201,6 +248,7 @@ const modeContext: ModeContext = {
   newBall: () => resolver.newBall(),
   hand: () => playerHand,
   showLesson: renderLesson,
+  showScore: renderScore,
 };
 
 let state: GameState = INITIAL;
@@ -227,9 +275,12 @@ function applyState() {
   active = null;
   resolver.newBall(); // descarta swing pendente do modo anterior
   setRally(0);
+  renderScore(null);
   calibPanel.classList.toggle("visible", state.phase === "calib");
   menuPanel.classList.toggle("visible", state.phase === "menu");
   ball.mesh.visible = ball.shadow.visible = state.phase === "playing";
+  setHint(state);
+  help.phase(state.phase);
   if (state.phase === "playing") {
     active = MODES[state.mode](modeContext);
     active.start();
@@ -240,6 +291,13 @@ applyState();
 renderMenuStatus();
 
 // --- Golpe do jogador ---
+/**
+ * Golpe pedido para a bola que vem: escolhido com histerese enquanto ela chega e travado quando passa a rede.
+ * É o que a etiqueta acima do jogador mostra e o que conta como "lado certo" (null = nenhuma bola vindo).
+ */
+let plannedSide: Side | null = null;
+let sideLocked = false;
+const sideCue = createSideCue(document.body);
 const TIMING_LABEL: Record<Timing, string> = { early: "ADIANTADO", "on-time": "NO TEMPO", late: "ATRASADO" };
 
 /** Bola vindo para o jogador (só ela pode ser rebatida). */
@@ -256,37 +314,65 @@ function handleResolution(res: Resolution | null) {
   if (!res || !active) return;
   if (res.kind === "miss") {
     showFeedback(res.reason === "early" ? "CEDO DEMAIS" : "TARDE DEMAIS", "#ff7a45");
+    sfx.timingMiss();
     timingBar.show(res.offsetMs, res.reason);
     debug.miss(res);
+    debug.motion(res.offsetMs, res.swing);
     return;
   }
   const shot = buildShot(
     res.offsetMs, res.contact, res.swing.side, res.swing.power, player.group.position.x, playerHand, res.swing.sideMargin,
+    plannedSide ?? undefined,
   );
-  timingBar.show(res.offsetMs, null);
-  // Sai de onde a bola está agora (num golpe atrasado, já passou da linha de contato) e mira o alvo.
-  const from = { x: ball.x, y: ball.y, z: ball.z };
+  timingBar.show(res.offsetMs, null, res.contact.vz);
+  debug.motion(res.offsetMs, res.swing, res.contact.vz);
+  sfx.hit(shot.power);
+  // Sai da raquete: num golpe atrasado a bola já passou da linha de contato (ver launchPoint).
+  const from = launchPoint({ x: ball.x, y: ball.y, z: ball.z });
   ball.launch(from, aimShot(from, shot.target, shotPower(shot.power, shot.sideOk).hSpeed, TUNING.netClearance), "player");
   active.onShot(shot);
 
   const stroke = shot.side > 0 ? "FOREHAND" : "BACKHAND";
   const pct = Math.round(shot.power * 100);
   if (shot.sideOk) showFeedback(`🎾 ${TIMING_LABEL[shot.timing]} · ${stroke} ${pct}%`, "#00f0ff");
-  else showFeedback(`${TIMING_LABEL[shot.timing]} · LADO ERRADO`, "#ffb020");
+  else showFeedback(`LADO ERRADO · ERA ${shot.expected > 0 ? "FOREHAND" : "BACKHAND"}`, "#ffb020");
 
   if (res.swing.deviceId !== null) link?.send(res.swing.deviceId, { type: "hit", timing: shot.timing, sideOk: shot.sideOk });
   debug.hit(shot);
 }
 
 // Teclado (Espaço = Forehand, Z = Backhand; sozinho = forte, com Option/Alt = médio, com Shift = fraco),
-// 1/2/3 = modo, Esc = menu, N = próxima lição, D = depuração; clique = forehand forte
+// 1/2/3 = modo, Esc = menu (fecha o Como jogar antes, se aberto), N = próxima lição, D = depuração, H = Como jogar;
+// clique = forehand forte
 const keyboardPower = (e?: KeyboardEvent) => (e?.shiftKey ? 0.15 : e?.altKey ? 0.5 : 0.85);
 const keyboardSwing = (side: Side, e?: KeyboardEvent): SwingInput =>
   ({ t: clock.now(), power: keyboardPower(e), side, deviceId: null, arrivedAt: clock.now() });
-const KEY_MODE: Record<string, GameMode | "menu"> = { Digit1: "wall", Digit2: "targets", Digit3: "cpu-demo", Escape: "menu" };
+const KEY_MODE: Record<string, GameMode | "menu"> = { Digit1: "wall", Digit2: "targets", Digit3: "match", Escape: "menu" };
+
+// Reiniciar (tecla R): pergunta antes; confirmar escolhe de novo o modo em jogo, o que o recomeça.
+const restart = createRestartConfirm(() => {
+  const mode = modeOf(state);
+  if (mode) dispatch({ type: "key", mode });
+});
+
+// Modos clicáveis no menu do PC (o celular e as teclas 1, 2, 3 continuam valendo).
+document.querySelectorAll<HTMLButtonElement>("[data-pc-mode]").forEach((b) => {
+  b.addEventListener("pointerdown", (e) => e.stopPropagation()); // o clique não vira golpe
+  b.addEventListener("click", () => dispatch({ type: "key", mode: b.dataset.pcMode as GameMode }));
+});
 
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Space") {
+  if (restart.isOpen()) {
+    // Com a pergunta aberta, só ela responde.
+    if (e.code === "Enter" || e.code === "KeyR") restart.confirm();
+    else if (e.code === "Escape") restart.close();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === "KeyR") {
+    const mode = modeOf(state);
+    if (mode) restart.open(MODE_NAME[mode]);
+  } else if (e.code === "Space") {
     e.preventDefault();
     registerPlayerSwing(keyboardSwing(1, e));
   } else if (e.code === "KeyZ") {
@@ -294,10 +380,16 @@ window.addEventListener("keydown", (e) => {
     registerPlayerSwing(keyboardSwing(-1, e));
   } else if (e.code === "KeyD") {
     debug.toggle();
+  } else if (e.code === "KeyH") {
+    help.toggle();
+  } else if (e.code === "Escape" && help.isOpen()) {
+    help.set(false);
   } else if (e.code in KEY_MODE) {
     dispatch({ type: "key", mode: KEY_MODE[e.code] });
   } else if (e.code === "KeyN") {
     active?.next?.();
+  } else if (e.code === "KeyM") {
+    showFeedback(sfx.toggleMute() ? "SOM DESLIGADO" : "SOM LIGADO");
   }
 });
 
@@ -316,7 +408,11 @@ function animate(currentTime: number) {
 
   // Fora do jogo (calibração ou menu): bola parada; o jogador só volta ao centro e respira.
   if (!active) {
-    player.setTargetPosition(0, 9.5);
+    plannedSide = null;
+    sideLocked = false;
+    sideCue.update(null, false, playerHand, player.group.position, camera);
+    timingBar.idle();
+    player.setTargetPosition(0, READY_Z);
     player.update(dt);
     renderer.render(scene, camera);
     return;
@@ -327,6 +423,8 @@ function animate(currentTime: number) {
   const physicsResult = ball.update(dt);
   const cur = { x: ball.x, y: ball.y, z: ball.z, t: clock.now() };
   if (physicsResult.netHit) active.onNet();
+  if (physicsResult.netHit) sfx.net();
+  if (physicsResult.bounce) sfx.bounce(ball.vy); // vy já é a de subida, depois do quique
   if (physicsResult.bounce) {
     active.onBounce({ ...physicsResult.bounce, half: physicsResult.bounce.z > 0 ? "player" : "far", count: ball.bounceCount });
     if (ball.lastHitter === "player" && ball.bounceCount === 1) debug.bounce(physicsResult.bounce);
@@ -339,11 +437,16 @@ function animate(currentTime: number) {
   if (incoming() && ball.vz > 0) {
     const timeToArrive = Math.max(0.05, (TUNING.contactZ - ball.z) / Math.max(1, ball.vz));
     const predictedX = Math.max(-4.8, Math.min(4.8, ball.x + ball.vx * timeToArrive));
-    const side = preferredSide(predictedX, playerHand);
-    player.setTargetPosition(standX(predictedX, side, playerHand), TUNING.contactZ);
+    if (!sideLocked) {
+      plannedSide = chooseSide(predictedX, playerHand, plannedSide);
+      sideLocked = ball.z > 0; // passou a rede: o golpe pedido não muda mais
+    }
+    player.setTargetPosition(standX(predictedX, plannedSide ?? 1, playerHand), READY_Z);
   } else {
     // Bola indo embora: volta suavemente para o centro da quadra
-    player.setTargetPosition(0, 9.5);
+    plannedSide = null;
+    sideLocked = false;
+    player.setTargetPosition(0, READY_Z);
   }
 
   // 4. O modo cuida do outro lado (parede, máquina ou CPU) e do fim do rally/tentativa.
@@ -354,6 +457,10 @@ function animate(currentTime: number) {
   player.update(dt);
   camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.group.position.x * 0.45, 0.05);
 
+  sideCue.update(incoming() ? plannedSide : null, sideLocked, playerHand, player.group.position, camera);
+  // Régua ao vivo: onde um golpe feito agora cairia (mesma conta do ShotResolver: bola até a linha de contato).
+  if (active && incoming() && ball.vz > 0) timingBar.live(((ball.z - TUNING.contactZ) / ball.vz) * 1000, ball.vz);
+  else timingBar.idle();
   renderer.render(scene, camera);
 }
 

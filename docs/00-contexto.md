@@ -5,7 +5,7 @@ Visão consolidada do projeto. Fontes: documento de handoff do POC (`CONTEXTO_PO
 ## Projeto
 
 - Cadeira de **Jogos Digitais**, UFPE/CIn, semestre **2026.2**.
-- Prazo: restam **~8 semanas** (contadas a partir do acompanhamento; data exata de entrega `[a definir]`).
+- Prazo: entrega final em **04/dez/2026**, com checkpoints com o professor em **20/nov** e **27/nov** (cronograma em [`02-plano-de-projeto.md`](02-plano-de-projeto.md#cronograma)).
 - O jogo roda **no navegador do PC**. O controle é o **celular** de cada jogador.
 - O time domina **TypeScript/JavaScript**.
 

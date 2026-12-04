@@ -4,7 +4,8 @@
 export type Side = 1 | -1;
 export type Hand = "right" | "left";
 export type Timing = "early" | "on-time" | "late";
-export type GameMode = "wall" | "targets" | "cpu-demo";
+/** "cpu-demo" saiu do menu (substituído por "match"), mas o modo continua no código. */
+export type GameMode = "wall" | "targets" | "match" | "cpu-demo";
 export type CalibStep = "hand" | "forehand" | "backhand" | "strong" | "weak" | "done";
 export type Phase = "calib" | "menu" | "playing";
 
@@ -26,6 +27,9 @@ export interface SwingMessage {
    * mais parecido, de −2 a 2. Perto de 0 = leitura incerta; a tela não pune "lado errado" nesses casos.
    */
   sideMargin?: number;
+  /** Início e fim do movimento em ms relativos ao pico (início < 0 < fim). Só depuração. */
+  startMs?: number;
+  endMs?: number;
 }
 
 /**
@@ -82,7 +86,13 @@ export interface TestMessage {
   tally: { forehand: TestTally; backhand: TestTally };
 }
 
-export type ControllerMessage = SwingMessage | CalibMessage | ModeMessage | TestMessage;
+/** Botão "Como jogar" / "Fechar instruções" do celular: abre ou fecha o modal na tela do PC. */
+export interface HelpMessage {
+  type: "help";
+  open: boolean;
+}
+
+export type ControllerMessage = SwingMessage | CalibMessage | ModeMessage | TestMessage | HelpMessage;
 
 // --- Tela → controle ---
 
@@ -112,4 +122,10 @@ export interface CalibGoMessage {
   goId: number;
 }
 
-export type ScreenMessage = StateMessage | HitMessage | CalibGoMessage | PlayerAssignMessage;
+/** O modal "Como jogar" abriu ou fechou na tela (tecla H, ESC, sozinho): o celular acerta o texto do botão. */
+export interface HelpStateMessage {
+  type: "help";
+  open: boolean;
+}
+
+export type ScreenMessage = StateMessage | HitMessage | CalibGoMessage | PlayerAssignMessage | HelpStateMessage;

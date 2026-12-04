@@ -42,8 +42,9 @@ export function sameState(a: GameState, b: GameState): boolean {
 }
 
 /**
- * S3 tem um jogador: o primeiro celular que aparece (conexão ou mensagem) controla; os outros são ignorados.
- * Se ele sair, o próximo que aparecer assume.
+ * Um jogador: o primeiro celular que aparece ocupa o lugar; mensagens passivas dos outros são ignoradas.
+ * Quem age (golpe, escolha no menu, calibração em andamento) assume o lugar: assim o celular real não fica
+ * preso atrás dos controles virtuais do simulador, que conectam primeiro. Se o dono sair, o próximo assume.
  */
 export class Seat {
   owner: number | null = null;
@@ -52,6 +53,13 @@ export class Seat {
   claim(id: number): boolean {
     if (this.owner === null) this.owner = id;
     return this.owner === id;
+  }
+
+  /** Ação do jogador: `id` passa a controlar. true se o dono mudou. */
+  takeOver(id: number): boolean {
+    const changed = this.owner !== id;
+    this.owner = id;
+    return changed;
   }
 
   /** true se quem saiu era o dono. */

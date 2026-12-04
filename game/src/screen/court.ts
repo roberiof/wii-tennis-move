@@ -12,6 +12,20 @@ export const COURT_BOUNDS: CourtBounds = {
   netHeight: 1.0,
 };
 
+/** Linhas da quadra (m), medidas oficiais: meio comprimento, meia largura de simples e de duplas, linha de saque. */
+export const COURT_LINES = {
+  halfLength: 23.77 / 2,
+  singlesHalfWidth: 8.23 / 2,
+  doublesHalfWidth: 10.97 / 2,
+  serviceLine: 6.4,
+};
+
+/** Ponto dentro da quadra de simples na metade `half` (jogador em z > 0). A linha conta como dentro. */
+export function inSingles(p: { x: number; z: number }, half: "player" | "far"): boolean {
+  const zOk = half === "player" ? p.z >= 0 && p.z <= COURT_LINES.halfLength : p.z <= 0 && p.z >= -COURT_LINES.halfLength;
+  return zOk && Math.abs(p.x) <= COURT_LINES.singlesHalfWidth;
+}
+
 export function createCourt(): THREE.Group {
   const courtGroup = new THREE.Group();
 
@@ -52,10 +66,10 @@ export function createCourt(): THREE.Group {
     courtGroup.add(line);
   }
 
-  const hw = 10.97 / 2;
-  const hl = 23.77 / 2;
-  const singleW = 8.23 / 2;
-  const serviceL = 6.4;
+  const hw = COURT_LINES.doublesHalfWidth;
+  const hl = COURT_LINES.halfLength;
+  const singleW = COURT_LINES.singlesHalfWidth;
+  const serviceL = COURT_LINES.serviceLine;
 
   // Linhas de fundo (baselines)
   addLine(10.97, lineWidth, 0, -hl);

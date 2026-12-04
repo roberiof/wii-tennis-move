@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildShot, classifyTiming, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
+  buildShot, chooseSide, classifyTiming, timingBoundsMs, launchPoint, expectedSide, pickTarget, preferredSide, ShotResolver, shotPower, standX,
   type SwingInput,
 } from "../src/screen/shot";
 import { TUNING } from "../src/screen/tuning";
@@ -161,5 +161,85 @@ describe("benefício da dúvida no lado", () => {
 
   it("lado certo nunca é marcado como dúvida", () => {
     expect(buildShot(0, contact, 1, 0.8, 1, "right", 0.05)).toMatchObject({ sideOk: true, sideDoubt: false });
+  });
+});
+
+describe("lado pedido (chooseSide) e lado planejado no golpe", () => {
+  it("escolhe como preferredSide quando não há lado ainda", () => {
+    expect(chooseSide(0, "right", null)).toBe(1);
+    expect(chooseSide(-2, "right", null)).toBe(-1);
+  });
+
+  it("não pisca perto do limiar: só troca com folga", () => {
+    const edge = -TUNING.backhandX;
+    expect(chooseSide(edge - 0.1, "right", 1)).toBe(1); // passou do limiar, mas dentro da folga
+    expect(chooseSide(edge - TUNING.sideHysteresis - 0.1, "right", 1)).toBe(-1);
+    expect(chooseSide(edge + 0.1, "right", -1)).toBe(-1);
+    expect(chooseSide(edge + TUNING.sideHysteresis + 0.1, "right", -1)).toBe(1);
+  });
+
+  it("canhoto: espelhado", () => {
+    expect(chooseSide(2, "left", null)).toBe(-1);
+    expect(chooseSide(TUNING.backhandX + 0.1, "left", 1)).toBe(1);
+  });
+
+  it("buildShot usa o lado planejado, não a posição do jogador no contato", () => {
+    const contact = { x: 1, y: 1, z: TUNING.contactZ };
+    // Jogador ainda não chegou (à direita da bola): pela posição seria backhand; o pedido era forehand.
+    const s = buildShot(0, contact, 1, 0.8, 2, "right", undefined, 1);
+    expect(s.expected).toBe(1);
+    expect(s.sideOk).toBe(true);
+    const wrong = buildShot(0, contact, -1, 0.8, 2, "right", undefined, 1);
+    expect(wrong.sideOk).toBe(false);
+    expect(wrong.expected).toBe(1);
+  });
+});
+
+describe("launchPoint (golpe atrasado sai da raquete)", () => {
+  it("bola antes do corpo sai de onde está", () => {
+    const p = { x: 1, y: 1, z: TUNING.contactZ };
+    expect(launchPoint(p)).toEqual(p);
+  });
+
+  it("bola que já passou do corpo volta para a altura do corpo", () => {
+    const p = launchPoint({ x: 1, y: 0.2, z: TUNING.contactZ + 3 });
+    expect(p.z).toBe(TUNING.contactZ + TUNING.standBehind);
+    expect(p.y).toBe(0.6);
+    expect(p.x).toBe(1);
+  });
+});
+
+describe("timing pela posição da bola (com vz)", () => {
+  it("bola que passou da raquete é atrasada, em qualquer velocidade", () => {
+    for (const vz of [12, 16, 24]) {
+      const justPast = ((TUNING.lateDist + 0.05) / vz) * 1000;
+      const justBefore = ((TUNING.lateDist - 0.05) / vz) * 1000;
+      expect(classifyTiming(justPast, vz)).toBe("late");
+      expect(classifyTiming(justBefore, vz)).toBe("on-time");
+    }
+  });
+
+  it("bola ainda longe da raquete é adiantada", () => {
+    expect(classifyTiming(-((TUNING.earlyDist + 0.1) / 13) * 1000, 13)).toBe("early");
+    expect(classifyTiming(-((TUNING.earlyDist - 0.1) / 13) * 1000, 13)).toBe("on-time");
+  });
+
+  it("bola mais rápida estreita a faixa em ms", () => {
+    expect(timingBoundsMs(24).late).toBeLessThan(timingBoundsMs(12).late);
+    expect(timingBoundsMs(undefined)).toEqual({ early: TUNING.earlyMs, late: TUNING.lateMs });
+  });
+
+  it("o ShotResolver guarda a velocidade da bola no contato", () => {
+    const r = new ShotResolver();
+    r.newBall();
+    const z0 = TUNING.contactZ - 0.2;
+    r.swing({ t: 1000 + ((TUNING.lateDist + 0.3) / 12) * 1000, power: 0.5, side: 1, deviceId: null, arrivedAt: 0 }, true);
+    // bola a 12 m/s cruzando a linha de contato entre t=1000 e t=1100 (onde exatamente, pouco importa aqui)
+    const res = r.frame({ x: 0, y: 1, z: z0, t: 1000 - (0.2 / 12) * 1000 }, { x: 0, y: 1, z: z0 + 1.2, t: 1000 + (1.0 / 12) * 1000 }, true);
+    expect(res?.kind).toBe("hit");
+    if (res?.kind === "hit") {
+      expect(res.contact.vz).toBeCloseTo(12, 5);
+      expect(classifyTiming(res.offsetMs, res.contact.vz)).toBe("late");
+    }
   });
 });

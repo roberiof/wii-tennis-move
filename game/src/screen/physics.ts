@@ -93,9 +93,10 @@ export function playableShot(from: Point3, vz: number, bounceX: (z: number, T: n
  * Volta da parede, a partir do ponto de contato e da velocidade de chegada.
  * Horizontal como reflexão: vz = abs(vz) × restituição, limitado a [wallMinSpeed, wallMaxSpeed]; vx amortecido.
  * Vertical escolhida para a volta ser jogável (playableShot). Uma reflexão pura cairia na rede.
+ * `speedScale` multiplica vz depois do limite (aceleração do modo Parede); 1 = comportamento original.
  */
-export function wallReturn(hit: Point3, v: Velocity): Velocity {
-  const vz = clamp(Math.abs(v.vz) * TUNING.wallRestitution, TUNING.wallMinSpeed, TUNING.wallMaxSpeed);
+export function wallReturn(hit: Point3, v: Velocity, speedScale = 1): Velocity {
+  const vz = clamp(Math.abs(v.vz) * TUNING.wallRestitution, TUNING.wallMinSpeed, TUNING.wallMaxSpeed) * speedScale;
   const vx = v.vx * TUNING.wallSideDamp;
   return playableShot(hit, vz, (_z, T) => clamp(hit.x + vx * T, -TUNING.wallReturnMaxX, TUNING.wallReturnMaxX));
 }

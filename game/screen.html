@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Wii Tennis Move — 3D Court</title>
     <script src="https://www.airconsole.com/api/airconsole-1.11.0.js"></script>
+    <link rel="stylesheet" href="/src/screen/help.css" />
     <style>
       * {
         box-sizing: border-box;
@@ -111,7 +112,7 @@
         align-items: center;
         gap: 14px;
       }
-      /* Régua de timing (depois de cada golpe) */
+      /* Régua de timing: ao vivo enquanto a bola vem; congela no golpe */
       .timing-bar {
         width: min(460px, calc(100vw - 64px));
         background: rgba(255, 255, 255, 0.6);
@@ -137,11 +138,28 @@
       .tb-band {
         flex: 1 1 0;
       }
-      .tb-band:first-child {
+      .tb-wait {
         border-radius: 7px 0 0 7px;
+        background: #b9cbd8;
       }
-      .tb-band:nth-child(3) {
+      .tb-late {
         border-radius: 0 7px 7px 0;
+      }
+      .tb-band {
+        transition: filter 0.1s ease, transform 0.1s ease;
+      }
+      /* Ao vivo: a faixa em que o golpe cairia agora fica em destaque */
+      .timing-bar.live .tb-band:not(.tb-current) {
+        filter: saturate(0.45) opacity(0.6);
+      }
+      .tb-band.tb-current {
+        transform: scaleY(1.35);
+      }
+      .timing-bar.live .tb-marker {
+        transition: none;
+      }
+      .timing-bar.live .tb-label {
+        font-size: 14px;
       }
       .tb-early {
         background: #2f8cff;
@@ -177,25 +195,40 @@
       .tb-label {
         color: #064065;
       }
-      .controls-hint {
-        background: rgba(255, 255, 255, 0.55);
-        backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.85);
-        border-radius: 20px;
-        padding: 10px 24px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #0c4d72;
-        box-shadow: 0 6px 20px rgba(0, 100, 180, 0.12);
+      /* Modos no painel do menu (só leitura: a escolha é no celular) */
+      .menu-modes {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
       }
-      .key-pill {
-        background: #ffffff;
-        color: #0366a6;
-        padding: 3px 8px;
-        border-radius: 6px;
+      /* Modos clicáveis no PC (além do celular e das teclas 1, 2, 3) */
+      .menu-modes button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px 8px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
         border: 1px solid #c8e4f8;
+        font: inherit;
+        font-size: 17px;
         font-weight: 800;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        color: #0b4566;
+        cursor: pointer;
+        pointer-events: auto;
+        transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+      }
+      .menu-modes button .kbd {
+        font-size: 14px;
+      }
+      .menu-modes button:hover,
+      .menu-modes button:focus-visible {
+        background: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 120, 200, 0.22);
+        outline: none;
       }
       /* Painel de calibração: o jogador lê aqui, sem tirar o celular da posição de raquete */
       .calib-panel {
@@ -311,6 +344,77 @@
         margin-top: 6px;
         color: #1a6b98;
       }
+      /* Placar da Partida vs CPU */
+      .score-panel {
+        position: absolute;
+        top: 112px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: min(360px, calc(100vw - 64px));
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        padding: 10px 26px 12px;
+        text-align: center;
+        color: #064065;
+        box-shadow: 0 12px 32px rgba(0, 140, 220, 0.2);
+        display: none;
+      }
+      .score-panel.visible {
+        display: block;
+      }
+      .score-main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .score-name {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #1a6b98;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      /* Bolinha de tênis ao lado de quem saca */
+      .score-name::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f4ff8a, #c8e800 60%, #8fb000);
+        box-shadow: 0 0 8px rgba(200, 232, 0, 0.8);
+        visibility: hidden;
+      }
+      .score-name.serving::before {
+        visibility: visible;
+      }
+      .score-games {
+        font-size: 40px;
+        font-weight: 900;
+        line-height: 1;
+        min-width: 28px;
+      }
+      .score-x {
+        font-size: 16px;
+        font-weight: 800;
+        color: #7aa6c2;
+      }
+      .score-points {
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        margin-top: 2px;
+        color: #0077cc;
+      }
+      .score-panel.over .score-points {
+        font-size: 28px;
+        color: #00a85a;
+      }
       .debug-panel {
         position: absolute;
         left: 32px;
@@ -359,11 +463,24 @@
         <div class="lesson-score" id="lesson-score"></div>
       </div>
 
+      <div class="score-panel" id="score-panel">
+        <div class="score-main">
+          <span class="score-name" id="score-name-player">VOCÊ</span>
+          <span class="score-games" id="score-games-player">0</span>
+          <span class="score-x">x</span>
+          <span class="score-games" id="score-games-cpu">0</span>
+          <span class="score-name" id="score-name-cpu">CPU</span>
+        </div>
+        <div class="score-points" id="score-points">0-0</div>
+      </div>
+
       <div class="calib-panel" id="menu-panel">
-        <div class="calib-count">Wii Tennis Move · S3</div>
         <div class="calib-title">Escolha o modo</div>
-        <div class="calib-hint">No celular: Parede · Treino com alvos · Rally CPU (demo)</div>
-        <div class="calib-hint">No PC: <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> rally CPU</div>
+        <div class="menu-modes">
+          <button type="button" data-pc-mode="wall"><kbd class="kbd">1</kbd> Parede</button>
+          <button type="button" data-pc-mode="targets"><kbd class="kbd">2</kbd> Treino com alvos</button>
+          <button type="button" data-pc-mode="match"><kbd class="kbd">3</kbd> Partida vs CPU</button>
+        </div>
         <div class="calib-registered" id="menu-status"></div>
       </div>
 
@@ -378,16 +495,220 @@
       <div class="bottom-bar">
         <div class="timing-bar" id="timing-bar">
           <div class="tb-track">
+            <div class="tb-band tb-wait"></div>
             <div class="tb-band tb-early"></div>
             <div class="tb-band tb-on"></div>
             <div class="tb-band tb-late"></div>
             <div class="tb-marker"></div>
           </div>
-          <div class="tb-legend"><span>CEDO</span><span class="tb-label"></span><span>TARDE</span></div>
+          <div class="tb-legend"><span>LONGE</span><span class="tb-label"></span><span>TARDE</span></div>
         </div>
-        <div class="controls-hint" id="hint-text">
-          🎾 Celular conectado é a raquete · No PC: <span class="key-pill">ESPAÇO</span> forehand · <span class="key-pill">Z</span> backhand · <span class="key-pill">OPTION/ALT</span> médio · <span class="key-pill">SHIFT</span> fraco · <span class="key-pill">D</span> depuração · <span class="key-pill">1</span> parede · <span class="key-pill">2</span> alvos · <span class="key-pill">3</span> rally CPU · <span class="key-pill">ESC</span> menu · <span class="key-pill">N</span> próxima lição
+        <div class="hint-bar" id="hint-bar"></div>
+      </div>
+    </div>
+
+    <!-- Modal "Como jogar": tecla H, botão no celular, ou sozinho depois da calibração (src/screen/help.ts) -->
+    <div class="help-modal" id="help-modal" aria-hidden="true">
+      <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <header class="help-head">
+          <div>
+            <h2 id="help-title">Como jogar</h2>
+            <p class="help-lead">O celular é a sua raquete. Os desenhos são de destro; para canhoto, é o espelho.</p>
+          </div>
+          <button class="help-close" type="button" data-help-close>Fechar <kbd class="kbd">H</kbd></button>
+        </header>
+
+        <div class="help-strokes">
+          <section class="help-stroke">
+            <svg viewBox="0 0 86 72" aria-hidden="true">
+              <ellipse cx="43" cy="22" rx="17" ry="19" fill="rgba(0,195,255,0.14)" stroke="#00a3e0" stroke-width="2.5" stroke-dasharray="4 4" />
+              <path d="M36 39 L40 45 M50 39 L46 45" stroke="#00a3e0" stroke-width="2.5" stroke-dasharray="3 3" />
+              <rect x="37" y="42" width="12" height="27" rx="3" fill="#064065" />
+              <rect x="39" y="44.5" width="8" height="18" rx="1.5" fill="#4cc9f0" />
+              <rect x="33" y="54" width="20" height="15" rx="6" fill="#f4c9a4" stroke="#c9875a" stroke-width="1.5" />
+              <path d="M35 58.5 H51 M35 62.5 H51 M35 66 H50" stroke="#c9875a" stroke-width="1.2" />
+              <path d="M66 26 Q74 38 66 50 M72 20 Q83 38 72 56" fill="none" stroke="#0077cc" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+            </svg>
+            <div>
+              <h3>Segure como raquete</h3>
+              <p>O boneco corre sozinho até a bola. Você só faz o golpe.</p>
+            </div>
+          </section>
+          <section class="help-stroke">
+            <svg viewBox="0 0 86 72" aria-hidden="true">
+              <line x1="4" y1="5" x2="82" y2="5" stroke="#9cc9e6" stroke-width="2" stroke-dasharray="3 3" />
+              <text x="43" y="14" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3f7193">rede</text>
+              <path d="M58 64 Q84 44 62 22" fill="none" stroke="#0077cc" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M59 19.3 L66.5 20.1 L60.5 26.7 Z" fill="#0077cc" stroke="#0077cc" stroke-width="2" stroke-linejoin="round" />
+              <ellipse cx="43" cy="50" rx="15" ry="7" fill="#00c3ff" />
+              <circle cx="43" cy="50" r="6" fill="#f4c9a4" stroke="#c9875a" stroke-width="1.2" />
+            </svg>
+            <div>
+              <h3>Forehand</h3>
+              <p>Do lado da mão que segura o celular, com a palma para a frente.</p>
+            </div>
+          </section>
+          <section class="help-stroke">
+            <svg viewBox="0 0 86 72" aria-hidden="true">
+              <line x1="4" y1="5" x2="82" y2="5" stroke="#9cc9e6" stroke-width="2" stroke-dasharray="3 3" />
+              <text x="43" y="14" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3f7193">rede</text>
+              <path d="M28 64 Q2 44 24 22" fill="none" stroke="#0077cc" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M27 19.3 L19.5 20.1 L25.5 26.7 Z" fill="#0077cc" stroke="#0077cc" stroke-width="2" stroke-linejoin="round" />
+              <ellipse cx="43" cy="50" rx="15" ry="7" fill="#00c3ff" />
+              <circle cx="43" cy="50" r="6" fill="#f4c9a4" stroke="#c9875a" stroke-width="1.2" />
+            </svg>
+            <div>
+              <h3>Backhand</h3>
+              <p>Do outro lado do corpo, com as costas da mão para a frente.</p>
+            </div>
+          </section>
         </div>
+
+        <div class="help-main">
+          <section class="help-court">
+            <!-- Quadra vista de cima: jogador embaixo, contato do lado direito (forehand de destro) -->
+            <svg viewBox="0 0 165 210" aria-hidden="true">
+              <rect width="165" height="210" rx="10" fill="#228b68" />
+              <rect x="14" y="8" width="137" height="194" fill="#1b72a6" stroke="#fff" stroke-width="1.6" />
+              <path d="M31 8 V202 M134 8 V202 M31 53 H134 M31 157 H134 M82.5 53 V157" stroke="#fff" stroke-width="1.2" fill="none" />
+              <line x1="7" y1="105" x2="158" y2="105" stroke="#fff" stroke-width="3" />
+              <circle cx="7" cy="105" r="2.6" fill="#d0d8e0" />
+              <circle cx="158" cy="105" r="2.6" fill="#d0d8e0" />
+              <g fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round">
+                <path d="M88 182 Q70 100 36 30" />
+                <path d="M88 182 Q86 100 82 30" />
+                <path d="M88 182 Q108 100 130 30" />
+              </g>
+              <g fill="none" stroke-width="3.4" stroke-linecap="round">
+                <path d="M88 182 Q70 100 36 30" stroke="#2f8cff" />
+                <path d="M88 182 Q86 100 82 30" stroke="#00c060" />
+                <path d="M88 182 Q108 100 130 30" stroke="#ff7a1a" />
+              </g>
+              <g stroke="#fff" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M33.8 25.5 L40.5 28.9 L32.4 32.9 Z" fill="#2f8cff" />
+                <path d="M81.7 25 L86.5 30.7 L77.6 31.3 Z" fill="#00c060" />
+                <path d="M131.5 25.2 L134 32.3 L125.4 29.6 Z" fill="#ff7a1a" />
+              </g>
+              <g font-size="10" font-weight="800" fill="#fff" text-anchor="middle">
+                <text x="32" y="20">cruzada</text>
+                <text x="82" y="20">centro</text>
+                <text x="134" y="20">paralela</text>
+              </g>
+              <ellipse cx="70" cy="192" rx="10" ry="5" fill="#00c3ff" stroke="#fff" stroke-width="1.2" />
+              <circle cx="70" cy="192" r="3.8" fill="#f4c9a4" />
+              <circle cx="88" cy="183" r="4" fill="#d8f000" stroke="#7a9600" stroke-width="1.2" />
+              <text x="70" y="207" font-size="7.5" font-weight="700" fill="#e6f6ff" text-anchor="middle">você</text>
+            </svg>
+            <div class="help-court-text">
+              <h3>A direção vem do momento do golpe</h3>
+              <ul class="help-timings">
+                <li style="--c: #2f8cff"><span><b>Cedo: cruzada</b><small>Bola ainda longe da raquete; vai para o lado oposto ao do contato</small></span></li>
+                <li style="--c: #00d66b"><span><b>No tempo: no centro</b><small>Bola chegando na raquete</small></span></li>
+                <li style="--c: #ff7a1a"><span><b>Tarde: paralela</b><small>Bola já passou da raquete; vai pelo mesmo lado do contato</small></span></li>
+              </ul>
+              <div class="help-ruler">
+                <div class="help-ruler-track"><span></span><span></span><span></span></div>
+                <div class="help-ruler-marks">
+                  <span style="left: 0">−350 ms</span>
+                  <span style="left: 58.3%; transform: translateX(-50%)">contato</span>
+                  <span style="right: 0">+250 ms</span>
+                </div>
+                <p class="help-ruler-caption">
+                  Depois de cada golpe, a <b>régua de timing</b> mostra onde ele caiu. Fora dela, a bola passa:
+                  <b>CEDO DEMAIS</b> ou <b>TARDE DEMAIS</b>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <div class="help-side">
+            <section class="help-cue">
+              <!-- Esboço da etiqueta acima do boneco (a real é desenhada no jogo) -->
+              <svg viewBox="0 0 75 60" aria-hidden="true">
+                <rect x="5" y="3" width="65" height="18" rx="9" fill="#fff" stroke="#0077cc" stroke-width="2" />
+                <text x="37.5" y="15.8" text-anchor="middle" font-size="10" font-weight="900" fill="#064065">FOREHAND</text>
+                <path d="M33 21 L42 21 L37.5 26.5 Z" fill="#0077cc" />
+                <circle cx="37.5" cy="35" r="6" fill="#f4c9a4" stroke="#c9875a" stroke-width="1.2" />
+                <rect x="28" y="42" width="19" height="17" rx="7" fill="#00c3ff" />
+              </svg>
+              <div>
+                <h3>Qual golpe usar</h3>
+                <p>
+                  Uma etiqueta acima do boneco mostra o golpe pedido: <span class="help-tag">FOREHAND</span> ou
+                  <span class="help-tag">BACKHAND</span>. Do lado errado, a bola sai fraca e alta.
+                </p>
+              </div>
+            </section>
+            <section class="help-force">
+              <!-- Vista de lado: forte = funda; fraco = curta -->
+              <svg viewBox="0 0 120 66" aria-hidden="true">
+                <line x1="3" y1="52" x2="117" y2="52" stroke="#9cc9e6" stroke-width="2" />
+                <line x1="46" y1="52" x2="46" y2="38" stroke="#3f7193" stroke-width="2.5" />
+                <path d="M8 34 Q34 2 64 52" fill="none" stroke="#0077cc" stroke-width="2.6" stroke-dasharray="4 3.5" stroke-linecap="round" opacity="0.6" />
+                <path d="M8 34 Q62 4 110 52" fill="none" stroke="#0077cc" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="64" cy="51" r="3.4" fill="#d8f000" stroke="#7a9600" stroke-width="1" />
+                <circle cx="110" cy="51" r="3.4" fill="#d8f000" stroke="#7a9600" stroke-width="1" />
+                <text x="64" y="64" text-anchor="middle" font-size="9" font-weight="800" fill="#3f7193">fraco</text>
+                <text x="106" y="64" text-anchor="middle" font-size="9" font-weight="800" fill="#0077cc">forte</text>
+              </svg>
+              <div>
+                <h3>Força</h3>
+                <p>Forte: bola funda e rápida. Fraco: bola curta e lenta.</p>
+                <p class="help-note">A calibração aprende o seu golpe forte e o seu fraco. Na Partida, golpe forte e bola na lateral fazem a CPU errar mais.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="help-modes">
+          <section class="help-mode">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect x="3" y="6" width="30" height="24" rx="3" fill="#e3f3fc" stroke="#0077cc" stroke-width="2" />
+              <path d="M3 14 H33 M3 22 H33 M13 6 V14 M24 6 V14 M8 14 V22 M19 14 V22 M29 14 V22 M13 22 V30 M24 22 V30" stroke="#0077cc" stroke-width="1.6" />
+            </svg>
+            <div>
+              <h3>Parede</h3>
+              <p>A bola acelera a cada golpe. Bata o recorde.</p>
+            </div>
+          </section>
+          <section class="help-mode start">
+            <span class="help-badge">Comece por aqui</span>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="15" fill="#fff" stroke="#ff7a1a" stroke-width="3" />
+              <circle cx="18" cy="18" r="9" fill="none" stroke="#ff7a1a" stroke-width="3" />
+              <circle cx="18" cy="18" r="3.5" fill="#ff7a1a" />
+            </svg>
+            <div>
+              <h3>Treino com alvos</h3>
+              <p>5 lições curtas, uma habilidade por vez.</p>
+            </div>
+          </section>
+          <section class="help-mode">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" fill="#d8f000" stroke="#7a9600" stroke-width="1.5" />
+              <path d="M8 8 Q18 18 8 28 M28 8 Q18 18 28 28" fill="none" stroke="#fff" stroke-width="2.4" />
+            </svg>
+            <div>
+              <h3>Partida vs CPU</h3>
+              <p>Primeiro a 3 games. No seu saque, a bola sobe perto de você: bata no tempo (2 tentativas).</p>
+            </div>
+          </section>
+        </div>
+
+        <footer class="help-keys">
+          <h3>Atalhos do PC (teste)</h3>
+          <span><kbd class="kbd">ESPAÇO</kbd> forehand</span>
+          <span><kbd class="kbd">Z</kbd> backhand</span>
+          <span><kbd class="kbd">OPTION/ALT</kbd> médio</span>
+          <span><kbd class="kbd">SHIFT</kbd> fraco</span>
+          <span><kbd class="kbd">1 2 3</kbd> modos</span>
+          <span><kbd class="kbd">ESC</kbd> menu</span>
+          <span><kbd class="kbd">N</kbd> próxima lição</span>
+          <span><kbd class="kbd">D</kbd> depuração</span>
+          <span><kbd class="kbd">M</kbd> som</span>
+          <span><kbd class="kbd">R</kbd> reiniciar</span>
+          <span><kbd class="kbd">H</kbd> como jogar</span>
+        </footer>
       </div>
     </div>
 
