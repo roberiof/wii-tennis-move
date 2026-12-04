@@ -13,9 +13,10 @@ Proposta: AirConsole para conexão e sensores, Three.js para o jogo, tudo em Typ
 | Física | Própria: gravidade, quique, rede | Física de uma bola só; engine seria excesso |
 | Controle | TS puro | UI mínima |
 | Tipos compartilhados | Pasta `shared` | Tela e controle falam o mesmo contrato |
-| Testes em rede | ngrok ou Cloudflare Tunnel | Recomendado pela doc do AirConsole para redes com isolamento (universidade) |
+| Testes em rede | Cloudflare Tunnel (`npm run tunnel`) | Recomendado pela doc do AirConsole para redes com isolamento (universidade); usado para testar mudanças locais com o celular |
+| Hospedagem | Vercel, deploy automático da `main` | Endereço fixo: https://wii-tennis-move.vercel.app ([ADR 0005](decisoes/0005-hospedagem-na-vercel.md)) |
 
-Versões de bibliotecas: [a definir] — fixar no `package.json` quando o código começar.
+Versões de bibliotecas: no [`game/package.json`](../game/package.json) (Three.js 0.170, Vite 5.4, TypeScript 5.6.3, Vitest 2.1.9).
 
 ### Plano B sem AirConsole
 
@@ -62,7 +63,7 @@ Na entrada: mão, 3 forehands e 3 backhands (moldes do lado), um swing forte e u
 
 ## Cronograma
 
-Atualizado em 16/nov/2026. **Entrega final: sex 04/dez/2026.** Checkpoints com o professor: **sex 20/nov** e **sex 27/nov**.
+Atualizado em 04/dez/2026. **Entrega final: sex 04/dez/2026.** Checkpoints com o professor: **sex 20/nov** e **sex 27/nov**.
 
 ### O que já foi feito
 
@@ -91,7 +92,28 @@ O plano original previa 8 semanas (S1–S8). Restam ~3 semanas para S4–S8. A p
 
 **Decisões do Checkpoint 1** (saque, formato, regras): tomadas na implementação de 27/nov. Ver [`01-game-design.md`](01-game-design.md).
 
-### Situação em 27/nov/2026
+### Situação na entrega (04/dez/2026)
+
+Tudo na `main` e no ar em https://wii-tennis-move.vercel.app. Testes automatizados: 285 passando. Playtest com pessoas de fora: [a definir].
+
+| Item | Situação |
+|---|---|
+| Partida vs CPU (saque, regras, placar, CPU que erra) | Implementado (27/nov) |
+| Paredão com recorde e aceleração | Implementado (27/nov) |
+| Sons | Implementado (27/nov) |
+| Instruções na tela (modal Como jogar, barra de atalhos) | Implementado (27/nov) |
+| Etiqueta do golpe pedido (FOREHAND/BACKHAND) acima do jogador | Implementado (27/nov) |
+| Timing pela posição da bola em relação à raquete | Implementado (27/nov) |
+| Régua de timing ao vivo, enquanto a bola vem | Implementado (27/nov) |
+| Reiniciar com `R` e escolher o modo clicando no PC | Implementado (27/nov) |
+| Publicação com endereço fixo (Vercel) | Implementado (04/dez, [ADR 0005](decisoes/0005-hospedagem-na-vercel.md)) |
+| Golpe no laranja julgado como adiantado | Problema aberto. Causa provável (não confirmada): a preparação do golpe é lida como golpe. Duas correções tentadas em 27/nov pioraram o jogo e foram desfeitas; ficou só a espera de 120 ms no celular |
+| Multiplayer 1v1 com tela dividida | Não implementado |
+| Ajuste da curva de força | Não feito |
+| Medir latência p50/p95 (P8) e lado em Android (P2) | Não feito |
+| Teste com pessoas de fora | [a definir] |
+
+#### Histórico: situação em 27/nov/2026
 
 Na branch `checkpoint-27nov` (testes automatizados: 259 passando; playtest com celular: [a definir]):
 

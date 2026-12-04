@@ -4,7 +4,7 @@
 
 Wii Tennis Move (antes "Wii Move"): jogo de tênis no navegador do PC em que o celular de cada jogador é a raquete (os sensores viram o golpe).
 Projeto da cadeira de Jogos Digitais (UFPE/CIn, 2026.2), equipe de 5, TypeScript.
-Todo o contexto está em `docs/`. Fase atual: POC de sensores (`pocs/poc-01-sensores/`).
+Todo o contexto está em `docs/`. Fase atual: entregue em 04/dez/2026; o jogo está em `game/` e no ar em https://wii-tennis-move.vercel.app (push na `main` publica).
 
 ## Antes de trabalhar
 

@@ -36,6 +36,12 @@ Estado da pesquisa no momento do handoff. **Verificado** = lido na documentaçã
 | `devicemotion` nativo dentro do iframe do controle | Funciona no app e no navegador, em iOS e Android? | 2 |
 | Latência real celular → PC | Meta da doc é < 100 ms; não medido | 4 |
 
+## Observado no uso (até 04/dez/2026)
+
+- O simulador (`https://www.airconsole.com/simulator/#debug:<URL>`) pede login; depois do login do Google, o `#debug:<URL>` se perde e o simulador abre um jogo de exemplo (Pong, "Only 2 players can play"). Já logado, abrir o link de novo resolve. A home do deploy (https://wii-tennis-move.vercel.app) leva ao simulador com o link certo ([ADR 0005](decisoes/0005-hospedagem-na-vercel.md)).
+- No simulador, os controles virtuais também são jogadores: o jogo dá o controle a quem age por último.
+- Sensores, intervalo do `onDeviceMotion` e significado de `alpha, beta, gamma`: ver P6 e P7 em [`04-premissas.md`](04-premissas.md) (respondidos no POC 01).
+
 ## Inferência a confirmar no POC
 
 - **Caminho do script da API.** A doc cita `https://www.airconsole.com/api/airconsole-1.11.0.js` como padrão de nome de versões anteriores e `airconsole-latest.js` em exemplos. Verificar qual carrega.

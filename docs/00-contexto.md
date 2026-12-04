@@ -37,11 +37,13 @@ Lucas, 21 anos, universitário (persona fictícia). Quer partidas curtas entre o
 
 Implicações para o projeto: conexão simples, instruções visuais, comandos responsivos.
 
-## Onde estamos
+## Onde estamos (04/dez/2026, entrega)
 
-- Jogo decidido em alto nível ([`01-game-design.md`](01-game-design.md), [ADR 0001](decisoes/0001-um-jogo-tenis.md), [ADR 0002](decisoes/0002-celular-como-raquete-por-movimento.md)).
-- Stack e plataforma de conexão **condicionadas ao POC 01** ([ADR 0003](decisoes/0003-airconsole-condicionado-ao-poc.md)).
-- A maior incerteza é técnica: se os sensores do celular, entregues pelo AirConsole ou pelo navegador, são bons o bastante para detectar um swing. Ver [`04-premissas.md`](04-premissas.md).
+- O jogo está no ar: **https://wii-tennis-move.vercel.app** ([ADR 0005](decisoes/0005-hospedagem-na-vercel.md)). Como jogar: [README da raiz](../README.md).
+- Modos: Paredão, Treino com alvos e Partida vs CPU, com sons, instruções na tela e régua de timing ao vivo.
+- AirConsole adotado após o POC 01 ([ADR 0003](decisoes/0003-airconsole-condicionado-ao-poc.md)); lado do golpe pelos moldes da calibração ([ADR 0004](decisoes/0004-lado-por-moldes-da-calibracao.md)).
+- Não entrou: multiplayer 1v1 com tela dividida, torneio e efeitos (topspin, slice, lob).
+- O que foi entregue e o que ficou pendente: [`02-plano-de-projeto.md`](02-plano-de-projeto.md#situação-na-entrega-04dez2026).
 
 ## Divergências conhecidas entre fontes
 
@@ -51,5 +53,5 @@ Registradas para o time resolver; não foram decididas aqui.
 |---|---|---|---|
 | O que define a direção da jogada | "Direção: forehand ou backhand mudam o lado da jogada" | Direção pelo **timing** (adiantado = cruzada, atrasado = paralela); forehand/backhand definem o **lado** do golpe | [a definir] — `01-game-design.md` segue o documento de contexto |
 | Entrega da S1 | Conexão celular ↔ PC (sala, QR code) e detector de swing em 2 a 3 celulares | POC 01: sensores e latência, com decisão AirConsole ou plano B | [a definir] — o plano segue o documento de contexto |
-| Formato da partida | "Curto, [a definir]" | Não especificado | [a definir] |
+| Formato da partida | "Curto, [a definir]" | Não especificado | Decisão de implementação (27/nov): set até 3 games, sem vantagem ([`01-game-design.md`](01-game-design.md)) |
 

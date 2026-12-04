@@ -1,6 +1,6 @@
 # 01 — Game design
 
-Estado: **decidido em alto nível**; golpe, calibração, Parede e Treino com alvos implementados na S3 com **valores iniciais** (ver [`04-premissas.md`](04-premissas.md)).
+Estado na entrega (04/dez/2026): golpe, calibração, Paredão, Treino com alvos e Partida vs CPU implementados, com **valores iniciais** (ver [`04-premissas.md`](04-premissas.md)). Não implementados: efeitos, multiplayer 1v1, torneio.
 
 ## Conceito
 
@@ -26,7 +26,7 @@ Nenhum foi medido: são pontos de partida, ajustados em playtest de 1 jogador. F
 | Elemento | Valor |
 |---|---|
 | Janela de acerto | −350 a +250 ms em relação ao instante em que a bola cruza a linha de contato (negativo = antes) |
-| Faixas de timing | Adiantado < −120 ms · no tempo de −120 a +80 ms · atrasado > +80 ms |
+| Faixas de timing | Pela posição da bola no instante do golpe (27/nov): a mais de 1,5 m antes da linha de contato = adiantado; mais de 0,7 m depois (passou da raquete) = atrasado; entre os dois = no tempo. Substituiu as faixas fixas em ms da S3 (adiantado < −120 ms, atrasado > +80 ms), que dependiam da velocidade da bola |
 | Cruzada / paralela | Alvo a 3,5 m do centro: cruzada para o lado oposto ao do contato, paralela pelo mesmo lado. Contato perto do centro (abs(x) < 1 m): vale o lado do golpe (forehand de destro adiantado puxa para a esquerda) |
 | Profundidade | Quique a 4 + 6,5 × força metros da rede (fraco: 4 m; forte: 10,5 m, antes da linha de fundo) |
 | Velocidade | 12 + 9 × força m/s |
@@ -45,7 +45,7 @@ Nenhum foi medido: são pontos de partida, ajustados em playtest de 1 jogador. F
 
 ### Tela do celular
 
-S3: calibração, menu (Parede, Treino com alvos, Rally CPU (demo), Testar golpes, Recalibrar) e jogo (força e timing do último golpe; Menu e Recalibrar). O celular vibra no acerto.
+Calibração, menu (Parede, Treino com alvos, Partida vs CPU, Testar golpes, Recalibrar, Como jogar) e jogo (força e timing do último golpe; Menu, Recalibrar e Como jogar). O celular vibra no acerto.
 
 Cor do jogador: [a definir] (S5). Botão de recentralizar: não implementado na S3.
 
@@ -114,6 +114,15 @@ Estado em 27/nov/2026 (valores iniciais em `game/src/screen/tuning.ts` e nos mod
 - **Sons** sintetizados (golpe, quique, rede, erro de timing, ponto, recorde/vitória). Tecla `M` liga/desliga. O navegador só libera o áudio depois de um clique ou tecla na tela do PC.
 
 - Formato da partida: ver Partida vs CPU acima (decisão de implementação, 27/nov).
+
+Ajudas na tela (27/nov, implementadas a pedido do playtest de 1 jogador; efeito não medido):
+
+- **Golpe pedido:** etiqueta "FOREHAND →" / "← BACKHAND" acima do jogador. Translúcida enquanto pode mudar; cheia quando a bola passa a rede (o golpe pedido trava). Antes, o lado esperado era escolhido escondido e recalculado no contato, e o jogador não sabia qual golpe fazer.
+- **Régua de timing ao vivo:** enquanto a bola vem, o marcador anda com ela: cinza (aguarde), azul (adiantado · cruzada), verde (no tempo · centro), laranja (atrasado · paralela). No golpe, congela onde ele caiu. Antes, só aparecia depois do golpe.
+- **Como jogar:** modal (tecla `H` ou botão no celular) com forehand/backhand, direção pelo timing e o efeito da força; abre sozinho uma vez ao chegar ao menu.
+- **Reiniciar:** `R` com confirmação. **Escolher o modo** também clicando no PC.
+
+Tentativas desfeitas (27/nov): faixas de timing pintadas no chão e bola colorida em todos os modos (o jogador preferiu só a régua); envio do golpe depois do backswing (o boneco passou a trocar de forehand para backhand a cada giro).
 - Conexão por QR code ou código de sala.
 
 ## Tela
@@ -127,3 +136,4 @@ Estado em 27/nov/2026 (valores iniciais em `game/src/screen/tuning.ts` e nos mod
 - Regras de pontuação: simplificadas (sem caixa de saque, sem vantagem). Validar no playtest.
 - Curva da força: no playtest da S3 (1 jogador), a força média foi difícil de alcançar (o golpe normal saía "Forte"). Ajuste da curva ou da calibração: [a definir].
 - Saque: golpe normal numa bola lançada perto do jogador (27/nov). Se o lançamento parecer artificial no playtest, rever. Timing do lançamento (`serveToss*` em `tuning.ts`) não medido.
+- Golpe no laranja julgado como adiantado (relato do playtest de 27/nov, 1 jogador). Causa provável, não confirmada: o giro da preparação (backswing) passa do limiar e é enviado como golpe, e o golpe de verdade, no sentido oposto, é descartado como volta do braço (`reverseLockout`). A latência no overlay `D` (~110 ms) torna improvável a outra hipótese (relógio do celular defasado do PC). Próximo passo: ler a linha "régua no movimento" do `D` em alguns golpes. [a definir]
