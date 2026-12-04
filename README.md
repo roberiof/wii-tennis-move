@@ -44,6 +44,16 @@ O boneco anda sozinho: você só faz a raquetada. Essa tela abre no jogo com a t
 | Celular não controla o boneco | Mexa o celular: quem age assume |
 | Forehand e backhand trocados | Recalibre pelo menu do celular |
 
+## 🚀 Publicar na loja do AirConsole (próximo passo)
+
+Hoje o jogo roda pela Vercel, no simulador ou em tela cheia em `airconsole.com/#https://wii-tennis-move.vercel.app/`. Para entrar na loja do AirConsole, falta:
+
+1. **Deploy no console de desenvolvedor:** criar o jogo em [airconsole.com/developers](https://www.airconsole.com/developers) e enviar um `.zip` do `game/dist` (com `screen.html` e `controller.html` na raiz).
+2. **Revisão do time do AirConsole**, que testa e diz o que falta.
+3. **Ajustes do [checklist deles](https://developers.airconsole.com/airconsole-checklist):** jogo em inglês, anúncios (`showAd`), recorde salvo pela API do AirConsole e testes em mais navegadores e celulares.
+
+Passo a passo oficial: [Publishing your game](https://developers.airconsole.com/publishing-your-game).
+
 ## 📁 Para o time
 
 - [`game/`](game/): rodar local, publicar, testes e código.
