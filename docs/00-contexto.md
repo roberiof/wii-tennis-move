@@ -31,11 +31,28 @@ A proposta original (2 de outubro de 2026) citava equipe de quatro; o acompanham
 3. **Acompanhamento** — [`slides/acompanhamento.pdf`](slides/acompanhamento.pdf). Resposta à crítica: um jogo de tênis com o celular como raquete; single contra CPU e multiplayer 1v1 com tela dividida. Mantido da proposta: jogo no navegador do PC, conexão por QR code ou código de sala, calibração.
 4. **Renomeação (12/out/2026)** — o projeto passa a se chamar **Wii Tennis Move** (repositório `wii-tennis-move`). Os slides da proposta e do acompanhamento ainda usam o nome anterior, "Wii Move".
 
+## Público-alvo
+
+Jogador **casual**: quem não é muito de games, mas quer se divertir rápido numa pausa. Não tem controle nem quer instalar nada; precisa entender o jogo em segundos e jogar partidas curtas. Definição do time (04/dez/2026), consistente com a persona abaixo.
+
 ## Persona
 
 Lucas, 21 anos, universitário (persona fictícia). Quer partidas curtas entre os estudos, regras fáceis e desafios para repetir; joga casuais como Fruit Ninja; tem celular e notebook, mas não tem controle; compara pontuações com os amigos. No acompanhamento: continua jogando sozinho e agora também desafia um amigo, no mesmo notebook, cada um com seu celular, sem instalar nada.
 
 Implicações para o projeto: conexão simples, instruções visuais, comandos responsivos.
+
+Como o jogo entregue responde a isso (04/dez/2026):
+
+| Necessidade | No jogo |
+|---|---|
+| Sem controle, sem instalar | Celular como raquete pelo navegador (AirConsole); link fixo na Vercel |
+| Regras fáceis | O personagem anda sozinho (P11); o jogador só faz o gesto |
+| Instruções visuais | Etiqueta do golpe pedido, régua de timing ao vivo, modal Como jogar |
+| Partidas curtas | Set até 3 games, sem vantagem; Paredão em rallies curtos |
+| Desafios para repetir | Recorde no Paredão; 5 lições no Treino |
+| Desafiar um amigo no mesmo notebook | Não implementado (multiplayer 1v1 ficou fora da entrega) |
+
+Nenhum desses pontos foi testado com pessoas do público-alvo: teste com pessoas de fora [a definir].
 
 ## Onde estamos (04/dez/2026, entrega)
 

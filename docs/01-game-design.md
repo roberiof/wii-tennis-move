@@ -6,6 +6,8 @@ Estado na entrega (04/dez/2026): golpe, calibração, Paredão, Treino com alvos
 
 Tênis no navegador do PC. **O celular é a raquete**: o jogador faz o gesto de raquetada e os sensores do celular viram o golpe. O jogo inteiro acontece na tela do PC.
 
+**Para quem:** jogador casual, que não é muito de games e quer se divertir rápido ([público-alvo e persona](00-contexto.md#público-alvo)). Daí as escolhas de design: movimento automático, um gesto só (a raquetada), partidas curtas e instruções na tela.
+
 ## Controles
 
 | Elemento | Como é lido | Premissa |

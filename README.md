@@ -6,6 +6,17 @@ O jogo roda no PC. Você segura o celular como uma raquete e faz o movimento de 
 
 Projeto da cadeira de Jogos Digitais, UFPE/CIn, 2026.2.
 
+## 👋 Para quem é
+
+Para quem **não é muito de games**, mas quer uma pausa rápida e divertida.
+
+- **Sem controle e sem instalar nada:** só o notebook e o celular que você já tem.
+- **Partidas curtas:** dá pra jogar uns minutos entre uma coisa e outra.
+- **Regras fáceis:** você não anda nem aperta botões. É fazer o gesto da raquetada.
+- **Vontade de repetir:** recorde no Paredão para tentar bater de novo.
+
+A persona do projeto é o Lucas, 21 anos, universitário: joga casuais como Fruit Ninja e quer partidas curtas entre os estudos ([`docs/00-contexto.md`](docs/00-contexto.md#persona)).
+
 ## 🎾 Jogar agora
 
 Você precisa de **um PC** (navegador) e **um celular**. Não precisa instalar nada.
