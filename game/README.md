@@ -54,7 +54,7 @@ Configuração do projeto na Vercel:
 | Build / Output / Install | Padrão (`npm run build` · `dist` · `npm install`) |
 | Variáveis de ambiente | Nenhuma |
 
-A home (`/`) é [`public/index.html`](public/index.html): leva ao simulador do AirConsole com `#debug:<origem>/`. O AirConsole carrega `screen.html` e `controller.html` dessa origem.
+A home (`/`) é [`public/index.html`](public/index.html): leva ao simulador do AirConsole com `#debug:<origem>/`. O simulador abre a tela "Load game Url" com o endereço já preenchido; clicar em **load debug** carrega `screen.html` e `controller.html` dessa origem. É o formato de teste do AirConsole (tela do jogo + dois controles virtuais). Tela cheia, sem o simulador, é a plataforma normal do AirConsole, que exige o jogo publicado na loja deles ([Testing your game](https://developers.airconsole.com/testing-your-game)); não avaliado ([ADR 0005](../docs/decisoes/0005-hospedagem-na-vercel.md)).
 
 ## Testes
 

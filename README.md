@@ -19,7 +19,7 @@ _Vídeo da demo (3 a 5 min) em breve._
 
 Precisa de **um PC** e **um celular**.
 
-1. **No PC**, abra **https://wii-tennis-move.vercel.app**. Se pedir login, entre com o Google e **abra o link de novo**.
+1. **No PC**, abra **https://wii-tennis-move.vercel.app**. Se pedir login, entre com o Google e **abra o link de novo**. Na tela "Load game Url", clique em **load debug**.
 2. **Clique na tela do jogo** para liberar o som.
 3. **No celular**, abra **airconsole.com** e digite o **código** que aparece no PC.
 4. **Calibre** seguindo o celular (1 minuto, só na primeira vez).
